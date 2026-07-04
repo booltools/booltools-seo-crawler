@@ -4,8 +4,10 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"strings"
 	"time"
 
+	"github.com/booltools/booltools-seo-crawler/internal/domain/valueobject"
 	"github.com/booltools/booltools-seo-crawler/internal/infrastructure/analyzer"
 	"github.com/booltools/booltools-seo-crawler/internal/infrastructure/crawler"
 	"github.com/booltools/booltools-seo-crawler/internal/sdk"
@@ -29,6 +31,7 @@ func main() {
 	excludeNoindexFlag := flag.Bool("exclude-noindex", false, "Skip SEO rules on noindex pages (only technical/performance/security rules apply)")
 	excludeURLsFlag := flag.String("exclude-urls", "", "Comma-separated URL patterns to exclude from analysis (supports * wildcard, e.g. /admin/*,/api/*)")
 	onlyURLsFlag := flag.String("only-urls", "", "Comma-separated URL patterns to analyze exclusively (supports * wildcard, e.g. /marketplace/*,/blog/*)")
+	urlMapperFlag := flag.String("url-mapper", "", "Comma-separated URL mappings as from=to pairs (e.g. example.com/blog=localhost:3000/blog,example.com/shop=localhost:3001/shop)")
 
 	flag.Usage = func() {
 		fmt.Fprintf(os.Stderr, "Usage: seo-crawler [flags]\n\n")
@@ -52,7 +55,7 @@ func main() {
 
 	applyFlagOverrides(&config, modeFlag, dirFlag, urlFlag, failOnFlag, ignoreFlag,
 		onlyFlag, startCmdFlag, waitForFlag, waitTimeoutFlag, formatFlag, outputFlag, maxPagesFlag, portFlag,
-		excludeNoindexFlag, excludeURLsFlag, onlyURLsFlag)
+		excludeNoindexFlag, excludeURLsFlag, onlyURLsFlag, urlMapperFlag)
 
 	if err := config.Validate(); err != nil {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
@@ -91,7 +94,7 @@ func applyFlagOverrides(
 	startCmdFlag, waitForFlag, waitTimeoutFlag, formatFlag, outputFlag *string,
 	maxPagesFlag, portFlag *int,
 	excludeNoindexFlag *bool,
-	excludeURLsFlag, onlyURLsFlag *string,
+	excludeURLsFlag, onlyURLsFlag, urlMapperFlag *string,
 ) {
 	flagWasSet := make(map[string]bool)
 	flag.Visit(func(f *flag.Flag) {
@@ -149,4 +152,24 @@ func applyFlagOverrides(
 	if flagWasSet["only-urls"] {
 		config.MergeFlag("only-urls", *onlyURLsFlag)
 	}
+	if flagWasSet["url-mapper"] && *urlMapperFlag != "" {
+		config.URLMapper = parseURLMapperFlag(*urlMapperFlag)
+	}
+}
+
+func parseURLMapperFlag(raw string) []valueobject.URLMapping {
+	pairs := strings.Split(raw, ",")
+	mappings := make([]valueobject.URLMapping, 0, len(pairs))
+	for _, pair := range pairs {
+		parts := strings.SplitN(strings.TrimSpace(pair), "=", 2)
+		if len(parts) != 2 {
+			continue
+		}
+		from := strings.TrimSpace(parts[0])
+		to := strings.TrimSpace(parts[1])
+		if from != "" && to != "" {
+			mappings = append(mappings, valueobject.URLMapping{From: from, To: to})
+		}
+	}
+	return mappings
 }

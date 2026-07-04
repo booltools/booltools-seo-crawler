@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/booltools/booltools-seo-crawler/internal/domain/valueobject"
 	"gopkg.in/yaml.v3"
 )
 
@@ -47,9 +48,10 @@ type Config struct {
 	Output      string        `yaml:"output"`
 	MaxPages    int           `yaml:"max_pages"`
 	Port            int           `yaml:"port"`
-	ExcludeNoindex  bool          `yaml:"exclude_noindex"`
-	ExcludeURLs     []string      `yaml:"exclude_urls"`
-	OnlyURLs        []string      `yaml:"only_urls"`
+	ExcludeNoindex  bool                    `yaml:"exclude_noindex"`
+	ExcludeURLs     []string                `yaml:"exclude_urls"`
+	OnlyURLs        []string                `yaml:"only_urls"`
+	URLMapper       []valueobject.URLMapping `yaml:"url_mapper"`
 }
 
 func DefaultConfig() Config {

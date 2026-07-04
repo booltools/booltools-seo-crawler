@@ -5,8 +5,8 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/google/uuid"
 	"github.com/booltools/booltools-seo-crawler/internal/domain/valueobject"
+	"github.com/google/uuid"
 )
 
 type CrawlStatus string
@@ -30,22 +30,40 @@ type CrawlJob struct {
 	GeoScore       valueobject.GeoScore
 	ErrorMessage   string
 	SelectedRules  []string
+	ExcludeURLs    []string
+	OnlyURLs       []string
+	ExcludeNoindex bool
+	URLMapper      []valueobject.URLMapping
 	CreatedAt      time.Time
 	UpdatedAt      time.Time
 	CompletedAt    *time.Time
 }
 
-func NewCrawlJob(domain string, maxPages int, selectedRules []string) (*CrawlJob, error) {
+type CrawlJobOptions struct {
+	Domain         string
+	MaxPages       int
+	SelectedRules  []string
+	ExcludeURLs    []string
+	OnlyURLs       []string
+	ExcludeNoindex bool
+	URLMapper      []valueobject.URLMapping
+}
+
+func NewCrawlJob(options CrawlJobOptions) (*CrawlJob, error) {
 	job := &CrawlJob{
-		ID:            uuid.New().String(),
-		Domain:        domain,
-		Status:        CrawlStatusQueued,
-		MaxPages:      maxPages,
-		SelectedRules: selectedRules,
-		SeoScore:      valueobject.NewSeoScore(),
-		GeoScore:      valueobject.NewGeoScore(),
-		CreatedAt:     time.Now().UTC(),
-		UpdatedAt:     time.Now().UTC(),
+		ID:             uuid.New().String(),
+		Domain:         options.Domain,
+		Status:         CrawlStatusQueued,
+		MaxPages:       options.MaxPages,
+		SelectedRules:  options.SelectedRules,
+		ExcludeURLs:    options.ExcludeURLs,
+		OnlyURLs:       options.OnlyURLs,
+		ExcludeNoindex: options.ExcludeNoindex,
+		URLMapper:      options.URLMapper,
+		SeoScore:       valueobject.NewSeoScore(),
+		GeoScore:       valueobject.NewGeoScore(),
+		CreatedAt:      time.Now().UTC(),
+		UpdatedAt:      time.Now().UTC(),
 	}
 
 	if err := job.Validate(); err != nil {

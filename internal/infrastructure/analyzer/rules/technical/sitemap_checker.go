@@ -10,6 +10,18 @@ import (
 	"github.com/booltools/booltools-seo-crawler/internal/infrastructure/crawler"
 )
 
+func applySitemapURLMapper(sitemapURLs []sitemapURL, mappings []valueobject.URLMapping) []sitemapURL {
+	if len(mappings) == 0 {
+		return sitemapURLs
+	}
+	rewritten := make([]sitemapURL, len(sitemapURLs))
+	for index, entry := range sitemapURLs {
+		rewritten[index] = entry
+		rewritten[index].Loc = valueobject.ApplyURLMappings(entry.Loc, mappings)
+	}
+	return rewritten
+}
+
 type SitemapChecker struct{}
 
 type sitemapURLSet struct {
@@ -51,7 +63,9 @@ func (c *SitemapChecker) Check(result crawler.CrawlResult) []valueobject.AuditRu
 
 	allURLs := c.parseSitemapURLs(result.SitemapXML, &rules)
 
-	if isLocalBaseURL(result.BaseURL) {
+	if len(result.URLMapper) > 0 {
+		allURLs = applySitemapURLMapper(allURLs, result.URLMapper)
+	} else if isLocalBaseURL(result.BaseURL) {
 		allURLs = rewriteSitemapURLsToLocal(allURLs, result.BaseURL)
 	}
 

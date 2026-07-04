@@ -4,12 +4,18 @@ import (
 	"fmt"
 	"net/url"
 	"strings"
+
+	"github.com/booltools/booltools-seo-crawler/internal/domain/valueobject"
 )
 
 type CrawlRequest struct {
-	Domain        string   `json:"domain"`
-	MaxPages      int      `json:"maxPages,omitempty"`
-	SelectedRules []string `json:"selectedRules,omitempty"`
+	Domain         string                   `json:"domain"`
+	MaxPages       int                      `json:"maxPages,omitempty"`
+	SelectedRules  []string                 `json:"selectedRules,omitempty"`
+	ExcludeURLs    []string                 `json:"excludeURLs,omitempty"`
+	OnlyURLs       []string                 `json:"onlyURLs,omitempty"`
+	ExcludeNoindex bool                     `json:"excludeNoindex,omitempty"`
+	URLMapper      []valueobject.URLMapping `json:"urlMapper,omitempty"`
 }
 
 var blockedSchemes = map[string]bool{
@@ -64,6 +70,18 @@ func (r *CrawlRequest) Validate() error {
 
 	if len(r.SelectedRules) > 500 {
 		r.SelectedRules = r.SelectedRules[:500]
+	}
+
+	if len(r.ExcludeURLs) > 100 {
+		r.ExcludeURLs = r.ExcludeURLs[:100]
+	}
+
+	if len(r.OnlyURLs) > 100 {
+		r.OnlyURLs = r.OnlyURLs[:100]
+	}
+
+	if len(r.URLMapper) > 50 {
+		r.URLMapper = r.URLMapper[:50]
 	}
 
 	return nil

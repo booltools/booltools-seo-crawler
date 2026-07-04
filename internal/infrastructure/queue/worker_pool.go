@@ -12,6 +12,10 @@ import (
 	"github.com/booltools/booltools-seo-crawler/internal/infrastructure/crawler"
 )
 
+func shouldAnalyzePage(page crawler.PageData, job *entity.CrawlJob) bool {
+	return valueobject.ShouldAnalyzeURL(page.URL, job.ExcludeURLs, job.OnlyURLs)
+}
+
 type WorkerPool struct {
 	workerCount    int
 	jobChannel     chan *entity.CrawlJob
@@ -95,7 +99,20 @@ func (wp *WorkerPool) processJob(workerID int, job *entity.CrawlJob) {
 	var allRules []valueobject.AuditRule
 	totalIssues := 0
 
-	crawlResult, err := wp.siteCrawler.Crawl(targetURL, job.MaxPages, func(page crawler.PageData, pagesCompleted int, totalDiscovered int) {
+	crawlOptions := crawler.CrawlOptions{
+		MaxPages:  job.MaxPages,
+		URLMapper: job.URLMapper,
+	}
+
+	if job.ExcludeNoindex {
+		wp.siteAnalyzer.ExcludeNoindex = true
+	}
+
+	crawlResult, err := wp.siteCrawler.Crawl(targetURL, crawlOptions, func(page crawler.PageData, pagesCompleted int, totalDiscovered int) {
+		if !shouldAnalyzePage(page, job) {
+			return
+		}
+
 		pageRules := filterRulesBySelection(wp.siteAnalyzer.AnalyzePage(page), job)
 
 		pageAudit, auditErr := entity.NewPageAudit(job.ID, page.URL, page.StatusCode, page.Depth)

@@ -30,7 +30,15 @@ func (uc *StartCrawlUseCase) Execute(ctx context.Context, request dto.CrawlReque
 		return nil, fmt.Errorf("invalid request: %w", err)
 	}
 
-	job, err := entity.NewCrawlJob(request.Domain, request.MaxPages, request.SelectedRules)
+	job, err := entity.NewCrawlJob(entity.CrawlJobOptions{
+		Domain:         request.Domain,
+		MaxPages:       request.MaxPages,
+		SelectedRules:  request.SelectedRules,
+		ExcludeURLs:    request.ExcludeURLs,
+		OnlyURLs:       request.OnlyURLs,
+		ExcludeNoindex: request.ExcludeNoindex,
+		URLMapper:      request.URLMapper,
+	})
 	if err != nil {
 		return nil, fmt.Errorf("failed to create crawl job: %w", err)
 	}

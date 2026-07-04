@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/PuerkitoBio/goquery"
+	"github.com/booltools/booltools-seo-crawler/internal/domain/valueobject"
 	"github.com/gocolly/colly/v2"
 )
 
@@ -42,6 +43,7 @@ type CrawlResult struct {
 	Domain         string
 	BaseURL        string
 	URLStatusCache *URLStatusCache
+	URLMapper      []valueobject.URLMapping
 }
 
 type SiteCrawler struct{}
@@ -50,9 +52,15 @@ func NewSiteCrawler() *SiteCrawler {
 	return &SiteCrawler{}
 }
 
+type CrawlOptions struct {
+	MaxPages  int
+	URLMapper []valueobject.URLMapping
+}
+
 type OnPageCallback func(page PageData, pagesCompleted int, totalDiscovered int)
 
-func (sc *SiteCrawler) Crawl(targetDomain string, maxPages int, onPage OnPageCallback) (*CrawlResult, error) {
+func (sc *SiteCrawler) Crawl(targetDomain string, options CrawlOptions, onPage OnPageCallback) (*CrawlResult, error) {
+	maxPages := options.MaxPages
 	targetDomain = normalizeURL(targetDomain)
 
 	parsedURL, err := url.Parse(targetDomain)
@@ -67,6 +75,7 @@ func (sc *SiteCrawler) Crawl(targetDomain string, maxPages int, onPage OnPageCal
 		Domain:         hostname,
 		BaseURL:        parsedURL.Scheme + "://" + parsedURL.Host,
 		URLStatusCache: NewURLStatusCache(),
+		URLMapper:      options.URLMapper,
 	}
 
 	var mutex sync.Mutex
@@ -187,7 +196,9 @@ func (sc *SiteCrawler) Crawl(targetDomain string, maxPages int, onPage OnPageCal
 	}
 
 	sitemapURLs := parseSitemapLocations(result.SitemapXML, targetDomain)
-	if isLocalhostHost(hostname) {
+	if len(options.URLMapper) > 0 {
+		sitemapURLs = valueobject.ApplyURLMappingsBatch(sitemapURLs, options.URLMapper)
+	} else if isLocalhostHost(hostname) {
 		sitemapURLs = rewriteURLsToBase(sitemapURLs, result.BaseURL)
 	}
 	for _, sitemapURL := range sitemapURLs {

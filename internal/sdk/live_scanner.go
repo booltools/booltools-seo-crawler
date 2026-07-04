@@ -55,7 +55,11 @@ func (scanner *LiveScanner) Scan(config Config) (*ScanResult, error) {
 	fmt.Fprintf(os.Stderr, "Crawling %s (max %d pages)...\n", config.URL, config.MaxPages)
 
 	crawlStartTime := time.Now()
-	crawlResult, err := scanner.siteCrawler.Crawl(config.URL, config.MaxPages, func(page crawler.PageData, pagesCompleted int, totalDiscovered int) {
+	crawlOptions := crawler.CrawlOptions{
+		MaxPages:  config.MaxPages,
+		URLMapper: config.URLMapper,
+	}
+	crawlResult, err := scanner.siteCrawler.Crawl(config.URL, crawlOptions, func(page crawler.PageData, pagesCompleted int, totalDiscovered int) {
 		elapsed := time.Since(crawlStartTime).Seconds()
 		eta := ""
 		if pagesCompleted > 2 && elapsed > 0 {

@@ -8,7 +8,7 @@ import (
 )
 
 func TestNewCrawlJob_ValidDomain(t *testing.T) {
-	job, err := entity.NewCrawlJob("https://example.com", 50, nil)
+	job, err := entity.NewCrawlJob(entity.CrawlJobOptions{Domain: "https://example.com", MaxPages: 50})
 	if err != nil {
 		t.Fatalf("expected no error, got %v", err)
 	}
@@ -31,21 +31,21 @@ func TestNewCrawlJob_ValidDomain(t *testing.T) {
 }
 
 func TestNewCrawlJob_EmptyDomain(t *testing.T) {
-	_, err := entity.NewCrawlJob("", 50, nil)
+	_, err := entity.NewCrawlJob(entity.CrawlJobOptions{Domain: "", MaxPages: 50})
 	if err == nil {
 		t.Error("expected error for empty domain")
 	}
 }
 
 func TestNewCrawlJob_InvalidMaxPages(t *testing.T) {
-	_, err := entity.NewCrawlJob("https://example.com", -1, nil)
+	_, err := entity.NewCrawlJob(entity.CrawlJobOptions{Domain: "https://example.com", MaxPages: -1})
 	if err == nil {
 		t.Error("expected error for negative maxPages")
 	}
 }
 
 func TestNewCrawlJob_UnlimitedMaxPages(t *testing.T) {
-	job, err := entity.NewCrawlJob("https://example.com", 0, nil)
+	job, err := entity.NewCrawlJob(entity.CrawlJobOptions{Domain: "https://example.com", MaxPages: 0})
 	if err != nil {
 		t.Errorf("expected no error for maxPages 0 (unlimited), got %v", err)
 	}
@@ -56,7 +56,7 @@ func TestNewCrawlJob_UnlimitedMaxPages(t *testing.T) {
 
 func TestNewCrawlJob_SelectedRules(t *testing.T) {
 	rules := []string{"title_exists", "h1_count"}
-	job, err := entity.NewCrawlJob("https://example.com", 50, rules)
+	job, err := entity.NewCrawlJob(entity.CrawlJobOptions{Domain: "https://example.com", MaxPages: 50, SelectedRules: rules})
 	if err != nil {
 		t.Fatalf("expected no error, got %v", err)
 	}
@@ -72,7 +72,7 @@ func TestNewCrawlJob_SelectedRules(t *testing.T) {
 }
 
 func TestNewCrawlJob_NoFilterSelectsAll(t *testing.T) {
-	job, err := entity.NewCrawlJob("https://example.com", 50, nil)
+	job, err := entity.NewCrawlJob(entity.CrawlJobOptions{Domain: "https://example.com", MaxPages: 50})
 	if err != nil {
 		t.Fatalf("expected no error, got %v", err)
 	}
@@ -85,7 +85,7 @@ func TestNewCrawlJob_NoFilterSelectsAll(t *testing.T) {
 }
 
 func TestCrawlJob_StatusTransitions(t *testing.T) {
-	job, _ := entity.NewCrawlJob("https://example.com", 50, nil)
+	job, _ := entity.NewCrawlJob(entity.CrawlJobOptions{Domain: "https://example.com", MaxPages: 50})
 
 	job.StartCrawling()
 	if job.Status != entity.CrawlStatusCrawling {
@@ -125,7 +125,7 @@ func TestCrawlJob_NormalizedDomain(t *testing.T) {
 	}
 
 	for _, testCase := range tests {
-		job, _ := entity.NewCrawlJob(testCase.input, 10, nil)
+		job, _ := entity.NewCrawlJob(entity.CrawlJobOptions{Domain: testCase.input, MaxPages: 10})
 		normalized := job.NormalizedDomain()
 		if normalized != testCase.expected {
 			t.Errorf("NormalizedDomain(%s) = %s, want %s", testCase.input, normalized, testCase.expected)

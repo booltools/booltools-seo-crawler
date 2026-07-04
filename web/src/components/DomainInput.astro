@@ -29,11 +29,18 @@
       </button>
     </div>
 
-    <button type="button" id="toggle-rules" class="toggle-rules-btn">
-      <svg class="toggle-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-      <span>Customize Rules</span>
-      <span id="rules-counter" class="rules-counter"></span>
-    </button>
+    <div class="options-row">
+      <button type="button" id="toggle-rules" class="toggle-rules-btn">
+        <svg class="toggle-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        <span>Customize Rules</span>
+        <span id="rules-counter" class="rules-counter"></span>
+      </button>
+
+      <button type="button" id="toggle-options" class="toggle-rules-btn">
+        <svg class="toggle-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        <span>Advanced Options</span>
+      </button>
+    </div>
 
     <div id="rules-panel" class="rules-panel" style="display:none;">
       <div class="rules-toolbar">
@@ -45,6 +52,50 @@
       </div>
       <div id="rules-grid" class="rules-grid">
         <p class="rules-loading">Loading rules...</p>
+      </div>
+    </div>
+
+    <div id="options-panel" class="options-panel" style="display:none;">
+      <div class="options-grid">
+        <div class="option-group">
+          <label class="option-label" for="max-pages-input">Max pages to crawl</label>
+          <input type="number" id="max-pages-input" class="option-input" min="0" max="10000" placeholder="0 = unlimited" />
+          <span class="option-hint">Limit the number of pages crawled. 0 means unlimited.</span>
+        </div>
+
+        <div class="option-group">
+          <label class="option-checkbox-label">
+            <input type="checkbox" id="exclude-noindex-input" />
+            <span>Skip SEO rules on noindex pages</span>
+          </label>
+          <span class="option-hint">Only technical, performance, and security rules will run on noindex pages.</span>
+        </div>
+
+        <div class="option-group">
+          <label class="option-label" for="only-urls-input">Only analyze URLs (one pattern per line)</label>
+          <textarea id="only-urls-input" class="option-textarea" rows="2" placeholder="/marketplace/*&#10;/blog/*"></textarea>
+          <span class="option-hint">Only analyze pages matching these path patterns. Supports * wildcard. Leave empty to analyze all.</span>
+        </div>
+
+        <div class="option-group">
+          <label class="option-label" for="exclude-urls-input">Exclude URLs (one pattern per line)</label>
+          <textarea id="exclude-urls-input" class="option-textarea" rows="2" placeholder="/admin/*&#10;/api/*"></textarea>
+          <span class="option-hint">Skip analysis for pages matching these path patterns. Supports * wildcard.</span>
+        </div>
+
+        <div class="option-group">
+          <label class="option-label">URL Mapper</label>
+          <span class="option-hint">Map sitemap URLs from one domain/path to another. Useful for testing local apps with production sitemaps.</span>
+          <div id="url-mapper-entries" class="mapper-entries">
+            <div class="mapper-entry" data-mapper-index="0">
+              <input type="text" class="mapper-from" placeholder="example.com/marketplace/*" />
+              <span class="mapper-arrow">→</span>
+              <input type="text" class="mapper-to" placeholder="localhost:3000/marketplace/*" />
+              <button type="button" class="mapper-remove" title="Remove" style="visibility:hidden;">×</button>
+            </div>
+          </div>
+          <button type="button" id="add-mapper-entry" class="add-mapper-btn">+ Add mapping</button>
+        </div>
       </div>
     </div>
 
@@ -118,6 +169,14 @@
   const selectAllButton = document.getElementById('select-all-rules') as HTMLButtonElement;
   const deselectAllButton = document.getElementById('deselect-all-rules') as HTMLButtonElement;
   const presetsRow = document.getElementById('presets-row') as HTMLDivElement;
+  const toggleOptionsButton = document.getElementById('toggle-options') as HTMLButtonElement;
+  const optionsPanel = document.getElementById('options-panel') as HTMLDivElement;
+  const maxPagesInput = document.getElementById('max-pages-input') as HTMLInputElement;
+  const excludeNoindexInput = document.getElementById('exclude-noindex-input') as HTMLInputElement;
+  const onlyURLsInput = document.getElementById('only-urls-input') as HTMLTextAreaElement;
+  const excludeURLsInput = document.getElementById('exclude-urls-input') as HTMLTextAreaElement;
+  const mapperEntriesContainer = document.getElementById('url-mapper-entries') as HTMLDivElement;
+  const addMapperButton = document.getElementById('add-mapper-entry') as HTMLButtonElement;
 
   let allRuleKeys: string[] = [];
   let rulesLoaded = false;
@@ -260,6 +319,77 @@
     if (isHidden) await loadRules();
   });
 
+  toggleOptionsButton.addEventListener('click', () => {
+    const isHidden = optionsPanel.style.display === 'none';
+    optionsPanel.style.display = isHidden ? 'block' : 'none';
+    toggleOptionsButton.classList.toggle('expanded', isHidden);
+  });
+
+  function parseTextareaLines(textarea: HTMLTextAreaElement): string[] {
+    return textarea.value
+      .split('\n')
+      .map((line) => line.trim())
+      .filter((line) => line.length > 0);
+  }
+
+  interface URLMappingEntry {
+    from: string;
+    to: string;
+  }
+
+  function getURLMapperEntries(): URLMappingEntry[] {
+    const entries: URLMappingEntry[] = [];
+    mapperEntriesContainer.querySelectorAll('.mapper-entry').forEach((row) => {
+      const fromInput = row.querySelector('.mapper-from') as HTMLInputElement;
+      const toInput = row.querySelector('.mapper-to') as HTMLInputElement;
+      const from = fromInput.value.trim();
+      const to = toInput.value.trim();
+      if (from && to) {
+        entries.push({ from, to });
+      }
+    });
+    return entries;
+  }
+
+  function updateMapperRemoveButtons(): void {
+    const entries = mapperEntriesContainer.querySelectorAll('.mapper-entry');
+    entries.forEach((entry, index) => {
+      const removeButton = entry.querySelector('.mapper-remove') as HTMLButtonElement;
+      removeButton.style.visibility = entries.length > 1 ? 'visible' : 'hidden';
+    });
+  }
+
+  function addMapperEntry(): void {
+    const index = mapperEntriesContainer.querySelectorAll('.mapper-entry').length;
+    const row = document.createElement('div');
+    row.className = 'mapper-entry';
+    row.dataset.mapperIndex = String(index);
+    row.innerHTML = `
+      <input type="text" class="mapper-from" placeholder="example.com/marketplace/*" />
+      <span class="mapper-arrow">→</span>
+      <input type="text" class="mapper-to" placeholder="localhost:3000/marketplace/*" />
+      <button type="button" class="mapper-remove" title="Remove">×</button>
+    `;
+    row.querySelector('.mapper-remove')!.addEventListener('click', () => {
+      row.remove();
+      updateMapperRemoveButtons();
+    });
+    mapperEntriesContainer.appendChild(row);
+    updateMapperRemoveButtons();
+  }
+
+  addMapperButton.addEventListener('click', addMapperEntry);
+
+  mapperEntriesContainer.querySelectorAll('.mapper-remove').forEach((button) => {
+    button.addEventListener('click', () => {
+      const entry = button.closest('.mapper-entry');
+      if (entry && mapperEntriesContainer.querySelectorAll('.mapper-entry').length > 1) {
+        entry.remove();
+        updateMapperRemoveButtons();
+      }
+    });
+  });
+
   selectAllButton.addEventListener('click', () => {
     rulesGrid.querySelectorAll<HTMLInputElement>('input[type="checkbox"]').forEach((checkbox) => {
       checkbox.checked = true;
@@ -300,6 +430,30 @@
       const body: Record<string, unknown> = { domain };
       if (!allSelected) {
         body.selectedRules = selectedRules;
+      }
+
+      const maxPages = parseInt(maxPagesInput.value, 10);
+      if (maxPages > 0) {
+        body.maxPages = maxPages;
+      }
+
+      if (excludeNoindexInput.checked) {
+        body.excludeNoindex = true;
+      }
+
+      const onlyURLs = parseTextareaLines(onlyURLsInput);
+      if (onlyURLs.length > 0) {
+        body.onlyURLs = onlyURLs;
+      }
+
+      const excludeURLs = parseTextareaLines(excludeURLsInput);
+      if (excludeURLs.length > 0) {
+        body.excludeURLs = excludeURLs;
+      }
+
+      const urlMapper = getURLMapperEntries();
+      if (urlMapper.length > 0) {
+        body.urlMapper = urlMapper;
       }
 
       const response = await fetch('/api/crawl', {
@@ -644,6 +798,178 @@
   :global(.severity-medium) { background: var(--yellow-bg, rgba(234,179,8,0.1)); color: var(--yellow, #eab308); }
   :global(.severity-low) { background: rgba(99,102,241,0.1); color: var(--accent, #6366f1); }
   :global(.severity-info) { background: rgba(107,114,128,0.1); color: var(--text-muted, #6b7280); }
+
+  .options-row {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .options-row .toggle-rules-btn {
+    margin-top: 0;
+  }
+
+  .options-panel {
+    margin-top: 0.75rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    text-align: left;
+    padding: 1rem;
+  }
+
+  .options-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .option-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .option-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .option-input {
+    padding: 0.45rem 0.65rem;
+    font-size: 0.8rem;
+    font-family: var(--mono);
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius);
+    outline: none;
+    max-width: 200px;
+    transition: border-color 0.15s;
+  }
+
+  .option-input:focus {
+    border-color: var(--accent);
+  }
+
+  .option-textarea {
+    padding: 0.45rem 0.65rem;
+    font-size: 0.78rem;
+    font-family: var(--mono);
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius);
+    outline: none;
+    resize: vertical;
+    min-height: 48px;
+    transition: border-color 0.15s;
+  }
+
+  .option-textarea:focus {
+    border-color: var(--accent);
+  }
+
+  .option-hint {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  .option-checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .mapper-entries {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-top: 0.25rem;
+  }
+
+  :global(.mapper-entry) {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  :global(.mapper-from),
+  :global(.mapper-to) {
+    flex: 1;
+    padding: 0.4rem 0.6rem;
+    font-size: 0.75rem;
+    font-family: var(--mono);
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  :global(.mapper-from:focus),
+  :global(.mapper-to:focus) {
+    border-color: var(--accent);
+  }
+
+  :global(.mapper-arrow) {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    flex-shrink: 0;
+  }
+
+  :global(.mapper-remove) {
+    width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    font-size: 1rem;
+    line-height: 1;
+    color: var(--text-muted);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: color 0.15s, border-color 0.15s;
+  }
+
+  :global(.mapper-remove:hover) {
+    color: var(--red);
+    border-color: var(--border-subtle);
+  }
+
+  .add-mapper-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-top: 0.25rem;
+    padding: 0.3rem 0.6rem;
+    font-size: 0.72rem;
+    font-family: var(--font);
+    color: var(--accent);
+    background: transparent;
+    border: 1px dashed var(--border-subtle);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+  }
+
+  .add-mapper-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent-hover);
+  }
 
   .form-error {
     color: var(--red);
