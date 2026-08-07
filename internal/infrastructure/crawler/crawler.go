@@ -34,6 +34,34 @@ type sitemapIndexEntry struct {
 	Loc string `xml:"loc"`
 }
 
+type WellKnownResponse struct {
+	StatusCode  int
+	ContentType string
+	Body        string
+	Headers     http.Header
+}
+
+type AgentReadinessData struct {
+	HomepageHeaders     WellKnownResponse
+	MarkdownNegotiation WellKnownResponse
+	APICatalog          WellKnownResponse
+	OAuthServer         WellKnownResponse
+	OpenIDConfig        WellKnownResponse
+	OAuthProtectedRes   WellKnownResponse
+	AuthMd              WellKnownResponse
+	MCPServerCard       WellKnownResponse
+	MCPServerCards      WellKnownResponse
+	MCPJson             WellKnownResponse
+	AgentSkillsIndex    WellKnownResponse
+	AgentSkillsLegacy   WellKnownResponse
+	WebBotAuth          WellKnownResponse
+	X402Homepage        WellKnownResponse
+	X402API             WellKnownResponse
+	OpenAPIJson         WellKnownResponse
+	UCPProfile          WellKnownResponse
+	ACPDiscovery        WellKnownResponse
+}
+
 type CrawlResult struct {
 	Pages          []PageData
 	RobotsTxt      string
@@ -44,6 +72,7 @@ type CrawlResult struct {
 	BaseURL        string
 	URLStatusCache *URLStatusCache
 	URLMapper      []valueobject.URLMapping
+	AgentReadiness AgentReadinessData
 }
 
 type SiteCrawler struct{}
@@ -177,6 +206,7 @@ func (sc *SiteCrawler) Crawl(targetDomain string, options CrawlOptions, onPage O
 	})
 
 	fetchSiteFiles(targetDomain, result)
+	fetchAgentReadinessFiles(targetDomain, result)
 
 	visitError := collector.Visit(targetDomain)
 	if visitError != nil {
@@ -457,6 +487,80 @@ func fetchSiteFiles(baseURL string, result *CrawlResult) {
 				mutex.Unlock()
 			}
 		}(path, target)
+	}
+
+	waitGroup.Wait()
+}
+
+func fetchWellKnownFile(client *http.Client, baseURL string, path string, headers map[string]string) WellKnownResponse {
+	request, err := http.NewRequest("GET", baseURL+path, nil)
+	if err != nil {
+		return WellKnownResponse{}
+	}
+	request.Header.Set("User-Agent", userAgent)
+	for key, value := range headers {
+		request.Header.Set(key, value)
+	}
+
+	response, err := client.Do(request)
+	if err != nil {
+		return WellKnownResponse{}
+	}
+	defer response.Body.Close()
+
+	body, err := io.ReadAll(response.Body)
+	if err != nil {
+		return WellKnownResponse{StatusCode: response.StatusCode}
+	}
+
+	return WellKnownResponse{
+		StatusCode:  response.StatusCode,
+		ContentType: response.Header.Get("Content-Type"),
+		Body:        string(body),
+		Headers:     cloneHeaders(&response.Header),
+	}
+}
+
+func fetchAgentReadinessFiles(baseURL string, result *CrawlResult) {
+	client := &http.Client{Timeout: 10 * time.Second}
+
+	type fetchTarget struct {
+		path    string
+		target  *WellKnownResponse
+		headers map[string]string
+	}
+
+	targets := []fetchTarget{
+		{path: "/", target: &result.AgentReadiness.HomepageHeaders, headers: nil},
+		{path: "/", target: &result.AgentReadiness.MarkdownNegotiation, headers: map[string]string{"Accept": "text/markdown"}},
+		{path: "/.well-known/api-catalog", target: &result.AgentReadiness.APICatalog, headers: map[string]string{"Accept": "application/linkset+json, application/json"}},
+		{path: "/.well-known/oauth-authorization-server", target: &result.AgentReadiness.OAuthServer, headers: nil},
+		{path: "/.well-known/openid-configuration", target: &result.AgentReadiness.OpenIDConfig, headers: nil},
+		{path: "/.well-known/oauth-protected-resource", target: &result.AgentReadiness.OAuthProtectedRes, headers: nil},
+		{path: "/auth.md", target: &result.AgentReadiness.AuthMd, headers: map[string]string{"Accept": "text/markdown, text/plain, */*"}},
+		{path: "/.well-known/mcp/server-card.json", target: &result.AgentReadiness.MCPServerCard, headers: nil},
+		{path: "/.well-known/mcp/server-cards.json", target: &result.AgentReadiness.MCPServerCards, headers: nil},
+		{path: "/.well-known/mcp.json", target: &result.AgentReadiness.MCPJson, headers: nil},
+		{path: "/.well-known/agent-skills/index.json", target: &result.AgentReadiness.AgentSkillsIndex, headers: nil},
+		{path: "/.well-known/skills/index.json", target: &result.AgentReadiness.AgentSkillsLegacy, headers: nil},
+		{path: "/.well-known/http-message-signatures-directory", target: &result.AgentReadiness.WebBotAuth, headers: nil},
+		{path: "/openapi.json", target: &result.AgentReadiness.OpenAPIJson, headers: nil},
+		{path: "/.well-known/ucp", target: &result.AgentReadiness.UCPProfile, headers: nil},
+		{path: "/.well-known/acp.json", target: &result.AgentReadiness.ACPDiscovery, headers: nil},
+	}
+
+	var waitGroup sync.WaitGroup
+	var mutex sync.Mutex
+
+	for _, target := range targets {
+		waitGroup.Add(1)
+		go func(fetchItem fetchTarget) {
+			defer waitGroup.Done()
+			response := fetchWellKnownFile(client, baseURL, fetchItem.path, fetchItem.headers)
+			mutex.Lock()
+			*fetchItem.target = response
+			mutex.Unlock()
+		}(target)
 	}
 
 	waitGroup.Wait()

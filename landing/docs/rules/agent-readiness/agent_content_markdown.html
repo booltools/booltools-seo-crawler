@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Site supports markdown content negotiation — Booltools</title>
+  <meta name="description" content="Checks if the site supports Markdown for Agents content negotiation. Learn what this rule checks, why it matters, and how to fix it with examples and an AI-agent snippet." />
+  <link rel="canonical" href="https://booltools.github.io/booltools-seo-crawler/docs/rules/agent-readiness/agent_content_markdown.html" />
+  <meta name="author" content="Booltools" />
+  <meta property="og:title" content="Site supports markdown content negotiation — Booltools" />
+  <meta property="og:description" content="Checks if the site supports Markdown for Agents content negotiation. Learn what this rule checks, why it matters, and how to fix it with examples and an AI-agent snippet." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://booltools.github.io/booltools-seo-crawler/docs/rules/agent-readiness/agent_content_markdown.html" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:site_name" content="Booltools SEO Crawler" />
+  <meta property="og:image" content="https://raw.githubusercontent.com/booltools/booltools-seo-crawler/master/web/public/screenshots/home.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@booltools" />
+  <meta name="twitter:title" content="Site supports markdown content negotiation — Booltools" />
+  <meta name="twitter:description" content="Checks if the site supports Markdown for Agents content negotiation. Learn what this rule checks, why it matters, and how to fix it with examples and an AI-agent snippet." />
+  <meta name="twitter:image" content="https://raw.githubusercontent.com/booltools/booltools-seo-crawler/master/web/public/screenshots/home.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../docs.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Site supports markdown content negotiation","description":"Checks if the site supports Markdown for Agents content negotiation.","url":"https://booltools.github.io/booltools-seo-crawler/docs/rules/agent-readiness/agent_content_markdown.html","author":{"@type":"Organization","name":"Booltools"},"publisher":{"@type":"Organization","name":"Booltools"},"dateModified":"2026-07-29","isPartOf":{"@type":"WebSite","name":"Booltools SEO Crawler","url":"https://booltools.github.io/booltools-seo-crawler"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Rules","item":"https://booltools.github.io/booltools-seo-crawler/docs/rules.html"},{"@type":"ListItem","position":2,"name":"Agent Readiness","item":"https://booltools.github.io/booltools-seo-crawler/docs/rules/agent-readiness.html"},{"@type":"ListItem","position":3,"name":"Site supports markdown content negotiation","item":"https://booltools.github.io/booltools-seo-crawler/docs/rules/agent-readiness/agent_content_markdown.html"}]}}</script>
+</head>
+<body>
+  <header class="docs-header">
+    <a href="../../../" class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg> <span>Booltools SEO Crawler</span></a>
+    <a href="https://github.com/booltools/booltools-seo-crawler" class="back-link" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </header>
+
+  <div class="docs-page">
+    <button id="docs-menu-toggle" class="docs-menu-toggle" aria-label="Toggle menu">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="3" y1="12" x2="21" y2="12" />
+        <line x1="3" y1="6" x2="21" y2="6" />
+        <line x1="3" y1="18" x2="21" y2="18" />
+      </svg>
+      <span>Menu</span>
+    </button>
+    <div id="docs-drawer-overlay" class="docs-drawer-overlay"></div>
+
+    <aside class="docs-sidebar">
+      <nav aria-label="Documentation navigation">
+        <ul>
+          <li><a href="../../index.html">Overview</a></li>
+          <li><a href="../../getting-started.html">Getting Started</a></li>
+          <li><a href="../../web-ui.html">Web UI Guide</a></li>
+          <li><a href="../../sdk.html">CI/CD SDK</a></li>
+          <li>
+            <a href="../../rules.html">Rules Reference</a>
+            <ul class="docs-subnav">
+              <li><a href="../../rules/on-page-seo.html">On-Page SEO</a>
+              </li>
+              <li><a href="../../rules/content.html">Content Quality</a>
+              </li>
+              <li><a href="../../rules/technical-seo.html">Technical SEO</a>
+              </li>
+              <li><a href="../../rules/links.html">Links</a>
+              </li>
+              <li><a href="../../rules/performance.html">Performance</a>
+              </li>
+              <li><a href="../../rules/structured-data.html">Structured Data</a>
+              </li>
+              <li><a href="../../rules/security.html">Security</a>
+              </li>
+              <li><a href="../../rules/accessibility.html">Accessibility</a>
+              </li>
+              <li><a href="../../rules/social-open-graph.html">Social / Open Graph</a>
+              </li>
+              <li><a href="../../rules/mobile.html">Mobile</a>
+              </li>
+              <li><a href="../../rules/url-structure.html">URL Structure</a>
+              </li>
+              <li><a href="../../rules/internationalization.html">Internationalization</a>
+              </li>
+              <li><a href="../../rules/eeat.html">E-E-A-T</a>
+              </li>
+              <li><a href="../../rules/duplicate-content.html">Duplicate Content</a>
+              </li>
+              <li><a href="../../rules/geo-ai-search.html">GEO (AI Search)</a>
+              </li>
+              <li><a href="../../rules/agent-readiness.html" class="active">Agent Readiness</a>
+                <ul class="docs-subnav-rules">
+                  <li><a href="../../rules/agent-readiness/agent_discover_link_headers.html" title="Homepage has agent-useful Link headers">agent_discover_link_headers</a></li>
+                  <li><a href="../../rules/agent-readiness/agent_content_markdown.html" class="active" title="Site supports markdown content negotiation">agent_content_markdown</a></li>
+                  <li><a href="../../rules/agent-readiness/agent_bot_content_signals.html" title="Content Signals declared in robots.txt">agent_bot_content_signals</a></li>
+                  <li><a href="../../rules/agent-readiness/agent_bot_web_bot_auth.html" title="Web Bot Auth directory exists">agent_bot_web_bot_auth</a></li>
+                  <li><a href="../../rules/agent-readiness/agent_protocol_api_catalog.html" title="API Catalog exists (RFC 9727)">agent_protocol_api_catalog</a></li>
+                  <li><a href="../../rules/agent-readiness/agent_protocol_oauth_discovery.html" title="OAuth/OIDC discovery metadata exists">agent_protocol_oauth_discovery</a></li>
+                  <li><a href="../../rules/agent-readiness/agent_protocol_oauth_protected.html" title="OAuth Protected Resource metadata exists">agent_protocol_oauth_protected</a></li>
+                  <li><a href="../../rules/agent-readiness/agent_protocol_auth_md.html" title="auth.md exists for agent registration">agent_protocol_auth_md</a></li>
+                  <li><a href="../../rules/agent-readiness/agent_protocol_mcp_server_card.html" title="MCP Server Card exists">agent_protocol_mcp_server_card</a></li>
+                  <li><a href="../../rules/agent-readiness/agent_protocol_agent_skills.html" title="Agent Skills index exists">agent_protocol_agent_skills</a></li>
+                  <li><a href="../../rules/agent-readiness/agent_commerce_x402.html" title="x402 payment protocol detected">agent_commerce_x402</a></li>
+                  <li><a href="../../rules/agent-readiness/agent_commerce_mpp.html" title="MPP payment discovery detected">agent_commerce_mpp</a></li>
+                  <li><a href="../../rules/agent-readiness/agent_commerce_ucp.html" title="UCP profile exists">agent_commerce_ucp</a></li>
+                  <li><a href="../../rules/agent-readiness/agent_commerce_acp.html" title="ACP discovery document exists">agent_commerce_acp</a></li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+          <li><a href="../../presets.html">Rule Presets</a></li>
+          <li><a href="../../localhost.html">Localhost Guide</a></li>
+          <li><a href="../../api.html">API Reference</a></li>
+        </ul>
+      </nav>
+    </aside>
+    <main class="docs-content" role="main">
+      <article>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../rules.html">Rules</a>
+        <span class="sep">/</span>
+        <a href="../agent-readiness.html">Agent Readiness</a>
+        <span class="sep">/</span>
+        <span>Site supports markdown content negotiation</span>
+      </nav>
+
+      <div class="rule-title-row">
+        <h1>Site supports markdown content negotiation</h1>
+        <span class="severity-badge sev-medium">medium</span>
+      </div>
+
+      <p class="rule-key-display"><code>agent_content_markdown</code></p>
+      <time datetime="2026-07-29" class="freshness-date">Last updated: 2026-07-29</time>
+
+      <p class="short-desc">Checks if the site supports Markdown for Agents content negotiation.</p>
+
+      <h2>What does this rule check?</h2>
+      <p>Markdown content negotiation allows AI agents to request a clean markdown version of your HTML pages by sending Accept: text/markdown. This provides structured, easy-to-parse content without HTML noise.</p>
+
+      <h2>Why is this important?</h2>
+      <p>AI agents process markdown far more efficiently than HTML. Markdown negotiation lets agents get clean, structured content without parsing complex DOM trees, improving the quality of AI interactions with your site.</p>
+
+      <h2>How to fix</h2>
+      <p>Enable Markdown for Agents so requests with Accept: text/markdown return a markdown version of your HTML response while HTML stays the default for browsers.</p>
+
+      <h2>Examples</h2>
+      <div class="example-grid">
+        <div class="example-card example-bad">
+          <div class="example-label">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+            Incorrect
+          </div>
+          <pre><code>GET / HTTP/1.1
+Accept: text/markdown
+
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=utf-8
+
+&lt;!-- Returns HTML even when markdown was requested --&gt;</code></pre>
+        </div>
+        <div class="example-card example-good">
+          <div class="example-label">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            Correct
+          </div>
+          <pre><code>GET / HTTP/1.1
+Accept: text/markdown
+
+HTTP/1.1 200 OK
+Content-Type: text/markdown
+
+# My Site
+
+Welcome to my site...</code></pre>
+        </div>
+      </div>
+
+      <h2>Agent fix snippet</h2>
+      <p>Copy this snippet and paste it into your AI coding agent to fix this issue automatically.</p>
+      <div class="snippet-container">
+        <button class="copy-btn" data-snippet-target="agent-snippet" aria-label="Copy snippet">
+          <svg class="copy-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span class="copy-text">Copy</span>
+        </button>
+        <pre id="agent-snippet"><code>Enable Markdown for Agents on your server or CDN.
+For Cloudflare: enable it in your zone settings.
+For custom servers: check the Accept header and return text/markdown content when requested.</code></pre>
+      </div>
+
+      <nav class="rule-nav" aria-label="Rule navigation">
+        <div class="nav-links-row">
+          <a href="agent_discover_link_headers.html" class="nav-prev">&larr; Homepage has agent-useful Link headers</a>
+          <a href="agent_bot_content_signals.html" class="nav-next">Content Signals declared in robots.txt &rarr;</a>
+        </div>
+      </nav>
+      </article>
+    </main>
+  </div>
+
+  <footer class="docs-footer" role="contentinfo">
+    <p>&copy; 2026 Booltools. All rights reserved. Open-source under MIT License.</p>
+  </footer>
+  <script>
+    (function() {
+      var toggle = document.getElementById('docs-menu-toggle');
+      var sidebar = document.querySelector('.docs-sidebar');
+      var overlay = document.getElementById('docs-drawer-overlay');
+      function toggleDrawer() {
+        var isOpen = sidebar.classList.contains('open');
+        sidebar.classList.toggle('open', !isOpen);
+        overlay.classList.toggle('visible', !isOpen);
+        document.body.style.overflow = !isOpen ? 'hidden' : '';
+      }
+      toggle.addEventListener('click', toggleDrawer);
+      overlay.addEventListener('click', toggleDrawer);
+      sidebar.querySelectorAll('a').forEach(function(link) {
+        link.addEventListener('click', function() {
+          if (sidebar.classList.contains('open')) toggleDrawer();
+        });
+      });
+    })();
+  </script>
+  <script>
+    document.querySelectorAll('.copy-btn').forEach(function(button) {
+      button.addEventListener('click', function() {
+        var targetId = button.getAttribute('data-snippet-target');
+        if (!targetId) return;
+        var el = document.getElementById(targetId);
+        if (!el) return;
+        navigator.clipboard.writeText(el.textContent || '').then(function() {
+          var span = button.querySelector('.copy-text');
+          if (span) {
+            span.textContent = 'Copied!';
+            setTimeout(function() { span.textContent = 'Copy'; }, 2000);
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>

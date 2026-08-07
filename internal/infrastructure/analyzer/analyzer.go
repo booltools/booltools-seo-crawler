@@ -3,6 +3,7 @@ package analyzer
 import (
 	"github.com/booltools/booltools-seo-crawler/internal/domain/valueobject"
 	"github.com/booltools/booltools-seo-crawler/internal/infrastructure/analyzer/rules/accessibility"
+	"github.com/booltools/booltools-seo-crawler/internal/infrastructure/analyzer/rules/agent_readiness"
 	"github.com/booltools/booltools-seo-crawler/internal/infrastructure/analyzer/rules/content"
 	"github.com/booltools/booltools-seo-crawler/internal/infrastructure/analyzer/rules/duplicate_content"
 	"github.com/booltools/booltools-seo-crawler/internal/infrastructure/analyzer/rules/eeat"
@@ -70,7 +71,13 @@ func NewSiteAnalyzer() *SiteAnalyzer {
 	registry.RegisterSiteChecker(&geo.AIFriendlyChecker{})
 	registry.RegisterSiteChecker(&eeat.EEATSiteChecker{})
 	registry.RegisterSiteChecker(&duplicate_content.DuplicateContentChecker{})
+	registry.RegisterSiteChecker(&internationalization.HreflangReciprocityChecker{})
 	registry.RegisterSiteChecker(&performance.BrokenAssetChecker{})
+	registry.RegisterSiteChecker(&agent_readiness.DiscoveryChecker{})
+	registry.RegisterSiteChecker(&agent_readiness.ContentChecker{})
+	registry.RegisterSiteChecker(&agent_readiness.BotControlChecker{})
+	registry.RegisterSiteChecker(&agent_readiness.ProtocolChecker{})
+	registry.RegisterSiteChecker(&agent_readiness.CommerceChecker{})
 
 	return &SiteAnalyzer{registry: registry}
 }

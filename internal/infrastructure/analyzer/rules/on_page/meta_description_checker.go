@@ -25,7 +25,7 @@ func (c *MetaDescriptionChecker) Check(page crawler.PageData) []valueobject.Audi
 	if descCount == 0 || descContent == "" {
 		existsRule.Fail(
 			"Page is missing a meta description",
-			"Add a meta description between 120-160 characters that summarizes the page content and includes target keywords.",
+			"Add a meta description between 120-155 characters that summarizes the page content and includes target keywords.",
 		)
 	} else {
 		existsRule.Pass("Meta description is present")
@@ -42,13 +42,13 @@ func (c *MetaDescriptionChecker) Check(page crawler.PageData) []valueobject.Audi
 	if descLen < 120 {
 		lengthRule.Warn(
 			fmt.Sprintf("Meta description is short (%d characters)", descLen),
-			"Expand your meta description to 120-160 characters to maximize SERP real estate.",
+			"Expand your meta description to 120-155 characters to maximize SERP real estate.",
 		)
 		lengthRule.WithDetails(fmt.Sprintf("Current value (%d chars): %s", descLen, descContent))
-	} else if descLen > 160 {
+	} else if descLen > 155 {
 		lengthRule.Warn(
 			fmt.Sprintf("Meta description may be truncated (%d characters)", descLen),
-			"Shorten your meta description to under 160 characters to prevent truncation.",
+			"Shorten your meta description to under 155 characters to prevent truncation. Google truncates based on pixel width (~920px), and wider characters get cropped earlier.",
 		)
 		lengthRule.WithDetails(fmt.Sprintf("Current value (%d chars): %s", descLen, descContent))
 	} else {

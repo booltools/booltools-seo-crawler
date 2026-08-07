@@ -33,6 +33,7 @@ func (c *JsonLdChecker) Check(page crawler.PageData) []valueobject.AuditRule {
 
 	validJSONCount := 0
 	schemaTypes := make([]string, 0)
+	typesPerBlock := make([][]string, 0)
 
 	jsonLdScripts.Each(func(_ int, selection *goquery.Selection) {
 		content := strings.TrimSpace(selection.Text())
@@ -46,7 +47,10 @@ func (c *JsonLdChecker) Check(page crawler.PageData) []valueobject.AuditRule {
 		}
 		validJSONCount++
 
-		extractTypes(raw, &schemaTypes)
+		var blockTypes []string
+		extractTypes(raw, &blockTypes)
+		typesPerBlock = append(typesPerBlock, blockTypes)
+		schemaTypes = append(schemaTypes, blockTypes...)
 	})
 
 	validRule := valueobject.NewAuditRule("jsonld_valid", valueobject.CategoryStructuredData, valueobject.SeverityHigh)
@@ -74,7 +78,61 @@ func (c *JsonLdChecker) Check(page crawler.PageData) []valueobject.AuditRule {
 	}
 	rules = append(rules, breadcrumbRule)
 
+	rules = append(rules, checkDuplicateTypes(page.URL, typesPerBlock))
+	rules = append(rules, checkAggregateRating(page.URL, schemaTypes))
+
 	return rules
+}
+
+func checkDuplicateTypes(pageURL string, typesPerBlock [][]string) valueobject.AuditRule {
+	rule := valueobject.NewAuditRule("jsonld_duplicate_types", valueobject.CategoryStructuredData, valueobject.SeverityHigh)
+	rule.AffectedURL = pageURL
+
+	typeCount := make(map[string]int)
+	for _, blockTypes := range typesPerBlock {
+		seen := make(map[string]bool)
+		for _, schemaType := range blockTypes {
+			normalized := strings.ToLower(schemaType)
+			if !seen[normalized] {
+				typeCount[normalized]++
+				seen[normalized] = true
+			}
+		}
+	}
+
+	var duplicates []string
+	for schemaType, count := range typeCount {
+		if count > 1 {
+			duplicates = append(duplicates, fmt.Sprintf("%s (%d times)", schemaType, count))
+		}
+	}
+
+	if len(duplicates) > 0 {
+		rule.Fail(
+			fmt.Sprintf("Duplicate JSON-LD types found: %s", strings.Join(duplicates, ", ")),
+			"Each schema type should appear only once per page. Merge duplicate JSON-LD blocks of the same type into a single block to avoid confusing search engines.",
+		)
+		return rule
+	}
+
+	rule.Pass("No duplicate JSON-LD types on this page")
+	return rule
+}
+
+func checkAggregateRating(pageURL string, schemaTypes []string) valueobject.AuditRule {
+	rule := valueobject.NewAuditRule("jsonld_aggregate_rating", valueobject.CategoryStructuredData, valueobject.SeverityHigh)
+	rule.AffectedURL = pageURL
+
+	if containsType(schemaTypes, "AggregateRating") {
+		rule.Warn(
+			"AggregateRating schema detected — verify it reflects real user reviews",
+			"Google penalizes fabricated structured data. Hardcoded ratings that don't come from real user reviews can trigger a manual action in Search Console. Ensure your AggregateRating is dynamically generated from actual review data.",
+		)
+		return rule
+	}
+
+	rule.Pass("No AggregateRating schema requiring review")
+	return rule
 }
 
 func extractTypes(raw interface{}, schemaTypes *[]string) {
@@ -84,6 +142,9 @@ func extractTypes(raw interface{}, schemaTypes *[]string) {
 			if typeStr, ok := schemaType.(string); ok {
 				*schemaTypes = append(*schemaTypes, typeStr)
 			}
+		}
+		for _, nested := range value {
+			extractTypes(nested, schemaTypes)
 		}
 	case []interface{}:
 		for _, item := range value {

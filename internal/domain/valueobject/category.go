@@ -18,6 +18,7 @@ const (
 	CategoryContent              Category = "content"
 	CategoryDuplicateContent     Category = "duplicate_content"
 	CategoryGEO                  Category = "geo"
+	CategoryAgentReadiness       Category = "agent_readiness"
 )
 
 func (c Category) IsValid() bool {
@@ -26,7 +27,7 @@ func (c Category) IsValid() bool {
 		CategoryStructuredData, CategorySecurity, CategoryAccessibility,
 		CategorySocial, CategoryMobile, CategoryURLStructure,
 		CategoryInternationalization, CategoryEEAT, CategoryContent,
-		CategoryDuplicateContent, CategoryGEO:
+		CategoryDuplicateContent, CategoryGEO, CategoryAgentReadiness:
 		return true
 	}
 	return false
@@ -49,6 +50,7 @@ func (c Category) Label() string {
 		CategoryContent:              "Content Quality",
 		CategoryDuplicateContent:     "Duplicate Content",
 		CategoryGEO:                  "GEO (AI Search)",
+		CategoryAgentReadiness:       "Agent Readiness",
 	}
 	if label, exists := labels[c]; exists {
 		return label
@@ -62,7 +64,7 @@ func AllCategories() []Category {
 		CategoryStructuredData, CategorySecurity, CategoryAccessibility,
 		CategorySocial, CategoryMobile, CategoryURLStructure,
 		CategoryInternationalization, CategoryEEAT, CategoryContent,
-		CategoryDuplicateContent, CategoryGEO,
+		CategoryDuplicateContent, CategoryGEO, CategoryAgentReadiness,
 	}
 }
 

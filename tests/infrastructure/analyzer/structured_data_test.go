@@ -74,3 +74,84 @@ func TestJsonLdChecker_NoBreadcrumb(t *testing.T) {
 		t.Error("expected jsonld_breadcrumb to warn when missing")
 	}
 }
+
+func TestJsonLdChecker_DuplicateTypes(t *testing.T) {
+	page := makePageData(`<html><head>
+		<script type="application/ld+json">{"@type":"Organization","name":"Example"}</script>
+		<script type="application/ld+json">{"@type":"Organization","name":"Example Inc","url":"https://example.com"}</script>
+	</head><body></body></html>`)
+	checker := &structured_data.JsonLdChecker{}
+	rules := checker.Check(page)
+
+	duplicateRule := findRule(rules, "jsonld_duplicate_types")
+	if duplicateRule == nil || duplicateRule.Result != valueobject.RuleResultFail {
+		t.Error("expected jsonld_duplicate_types to fail when same type in multiple blocks")
+	}
+}
+
+func TestJsonLdChecker_NoDuplicateTypes(t *testing.T) {
+	page := makePageData(`<html><head>
+		<script type="application/ld+json">{"@type":"Organization","name":"Example"}</script>
+		<script type="application/ld+json">{"@type":"WebSite","name":"Example Site"}</script>
+	</head><body></body></html>`)
+	checker := &structured_data.JsonLdChecker{}
+	rules := checker.Check(page)
+
+	duplicateRule := findRule(rules, "jsonld_duplicate_types")
+	if duplicateRule == nil || duplicateRule.Result != valueobject.RuleResultPass {
+		t.Error("expected jsonld_duplicate_types to pass when types are unique")
+	}
+}
+
+func TestJsonLdChecker_DuplicateTypesInGraph(t *testing.T) {
+	page := makePageData(`<html><head>
+		<script type="application/ld+json">{"@graph":[{"@type":"Organization","name":"Example"}]}</script>
+		<script type="application/ld+json">{"@type":"Organization","name":"Example Inc"}</script>
+	</head><body></body></html>`)
+	checker := &structured_data.JsonLdChecker{}
+	rules := checker.Check(page)
+
+	duplicateRule := findRule(rules, "jsonld_duplicate_types")
+	if duplicateRule == nil || duplicateRule.Result != valueobject.RuleResultFail {
+		t.Error("expected jsonld_duplicate_types to fail when @graph contains duplicate type")
+	}
+}
+
+func TestJsonLdChecker_AggregateRatingPresent(t *testing.T) {
+	page := makePageData(`<html><head>
+		<script type="application/ld+json">{"@type":"Product","name":"Shoes","aggregateRating":{"@type":"AggregateRating","ratingValue":"4.8","reviewCount":"127"}}</script>
+	</head><body></body></html>`)
+	checker := &structured_data.JsonLdChecker{}
+	rules := checker.Check(page)
+
+	ratingRule := findRule(rules, "jsonld_aggregate_rating")
+	if ratingRule == nil || ratingRule.Result != valueobject.RuleResultWarning {
+		t.Error("expected jsonld_aggregate_rating to warn when AggregateRating present")
+	}
+}
+
+func TestJsonLdChecker_AggregateRatingAbsent(t *testing.T) {
+	page := makePageData(`<html><head>
+		<script type="application/ld+json">{"@type":"Organization","name":"Example"}</script>
+	</head><body></body></html>`)
+	checker := &structured_data.JsonLdChecker{}
+	rules := checker.Check(page)
+
+	ratingRule := findRule(rules, "jsonld_aggregate_rating")
+	if ratingRule == nil || ratingRule.Result != valueobject.RuleResultPass {
+		t.Error("expected jsonld_aggregate_rating to pass when no AggregateRating")
+	}
+}
+
+func TestJsonLdChecker_AggregateRatingInGraph(t *testing.T) {
+	page := makePageData(`<html><head>
+		<script type="application/ld+json">{"@graph":[{"@type":"Product","name":"Shoes"},{"@type":"AggregateRating","ratingValue":"4.5"}]}</script>
+	</head><body></body></html>`)
+	checker := &structured_data.JsonLdChecker{}
+	rules := checker.Check(page)
+
+	ratingRule := findRule(rules, "jsonld_aggregate_rating")
+	if ratingRule == nil || ratingRule.Result != valueobject.RuleResultWarning {
+		t.Error("expected jsonld_aggregate_rating to warn when AggregateRating in @graph")
+	}
+}

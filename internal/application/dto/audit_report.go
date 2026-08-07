@@ -1,13 +1,14 @@
 package dto
 
 type AuditReport struct {
-	Job              CrawlResponse          `json:"job"`
-	SeoScore         ScoreDetail            `json:"seoScore"`
-	GeoScore         GeoScoreDetail         `json:"geoScore"`
-	Pages            []PageReport           `json:"pages"`
-	IssuesBySeverity map[string][]IssueItem `json:"issuesBySeverity"`
-	LinksToChange    []LinkChange           `json:"linksToChange"`
-	Summary          ReportSummary          `json:"summary"`
+	Job                 CrawlResponse               `json:"job"`
+	SeoScore            ScoreDetail                  `json:"seoScore"`
+	GeoScore            GeoScoreDetail               `json:"geoScore"`
+	AgentReadinessScore AgentReadinessScoreDetail    `json:"agentReadinessScore"`
+	Pages               []PageReport                 `json:"pages"`
+	IssuesBySeverity    map[string][]IssueItem       `json:"issuesBySeverity"`
+	LinksToChange       []LinkChange                 `json:"linksToChange"`
+	Summary             ReportSummary                `json:"summary"`
 }
 
 type ScoreDetail struct {
@@ -32,6 +33,19 @@ type GeoScoreDetail struct {
 	TotalRules    int     `json:"totalRules"`
 	PassedRules   int     `json:"passedRules"`
 	FailedRules   int     `json:"failedRules"`
+}
+
+type AgentReadinessScoreDetail struct {
+	Overall           float64 `json:"overall"`
+	Grade             string  `json:"grade"`
+	Discoverability   float64 `json:"discoverability"`
+	ContentAccess     float64 `json:"contentAccess"`
+	BotControl        float64 `json:"botControl"`
+	ProtocolDiscovery float64 `json:"protocolDiscovery"`
+	Commerce          float64 `json:"commerce"`
+	TotalRules        int     `json:"totalRules"`
+	PassedRules       int     `json:"passedRules"`
+	FailedRules       int     `json:"failedRules"`
 }
 
 type PageReport struct {

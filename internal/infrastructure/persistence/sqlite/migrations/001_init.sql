@@ -9,6 +9,8 @@ CREATE TABLE IF NOT EXISTS crawl_jobs (
     seo_score_data TEXT NOT NULL DEFAULT '{}',
     geo_score_overall REAL NOT NULL DEFAULT 0,
     geo_score_data TEXT NOT NULL DEFAULT '{}',
+    agent_readiness_score_overall REAL NOT NULL DEFAULT 0,
+    agent_readiness_score_data TEXT NOT NULL DEFAULT '{}',
     error_message TEXT NOT NULL DEFAULT '',
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,

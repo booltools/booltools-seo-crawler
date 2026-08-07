@@ -22,7 +22,7 @@ func (c *TitleChecker) Check(page crawler.PageData) []valueobject.AuditRule {
 	existsRule := valueobject.NewAuditRule("title_exists", valueobject.CategoryOnPage, valueobject.SeverityCritical)
 	existsRule.AffectedURL = page.URL
 	if titleCount == 0 || titleText == "" {
-		existsRule.Fail("Page is missing a title tag", "Add a descriptive <title> tag between 30-60 characters that includes your primary keyword.")
+		existsRule.Fail("Page is missing a title tag", "Add a descriptive <title> tag between 30-55 characters that includes your primary keyword.")
 	} else {
 		existsRule.Pass("Title tag is present")
 	}
@@ -38,13 +38,13 @@ func (c *TitleChecker) Check(page crawler.PageData) []valueobject.AuditRule {
 	if titleLen < 30 {
 		lengthRule.Fail(
 			fmt.Sprintf("Title is too short (%d characters)", titleLen),
-			"Expand your title to 30-60 characters for optimal search display. Include your primary keyword and a compelling description.",
+			"Expand your title to 30-55 characters for optimal search display. Include your primary keyword and a compelling description.",
 		)
 		lengthRule.WithDetails(fmt.Sprintf("Current title (%d chars): %s", titleLen, titleText))
-	} else if titleLen > 60 {
+	} else if titleLen > 55 {
 		lengthRule.Warn(
 			fmt.Sprintf("Title may be truncated in search results (%d characters)", titleLen),
-			"Shorten your title to under 60 characters to prevent truncation in search engine results pages.",
+			"Shorten your title to under 55 characters to prevent truncation. Google truncates based on pixel width (~580px), and wider characters get cropped earlier.",
 		)
 		lengthRule.WithDetails(fmt.Sprintf("Current title (%d chars): %s", titleLen, titleText))
 	} else {

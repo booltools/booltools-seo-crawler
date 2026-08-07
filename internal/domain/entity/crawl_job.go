@@ -26,8 +26,9 @@ type CrawlJob struct {
 	MaxPages       int
 	PagesCrawled   int
 	IssuesFound    int
-	SeoScore       valueobject.SeoScore
-	GeoScore       valueobject.GeoScore
+	SeoScore            valueobject.SeoScore
+	GeoScore            valueobject.GeoScore
+	AgentReadinessScore valueobject.AgentReadinessScore
 	ErrorMessage   string
 	SelectedRules  []string
 	ExcludeURLs    []string
@@ -60,8 +61,9 @@ func NewCrawlJob(options CrawlJobOptions) (*CrawlJob, error) {
 		OnlyURLs:       options.OnlyURLs,
 		ExcludeNoindex: options.ExcludeNoindex,
 		URLMapper:      options.URLMapper,
-		SeoScore:       valueobject.NewSeoScore(),
-		GeoScore:       valueobject.NewGeoScore(),
+		SeoScore:            valueobject.NewSeoScore(),
+		GeoScore:            valueobject.NewGeoScore(),
+		AgentReadinessScore: valueobject.NewAgentReadinessScore(),
 		CreatedAt:      time.Now().UTC(),
 		UpdatedAt:      time.Now().UTC(),
 	}
@@ -108,11 +110,12 @@ func (j *CrawlJob) StartAnalyzing() {
 	j.UpdatedAt = time.Now().UTC()
 }
 
-func (j *CrawlJob) Complete(seoScore valueobject.SeoScore, geoScore valueobject.GeoScore, issuesFound int) {
+func (j *CrawlJob) Complete(seoScore valueobject.SeoScore, geoScore valueobject.GeoScore, agentScore valueobject.AgentReadinessScore, issuesFound int) {
 	now := time.Now().UTC()
 	j.Status = CrawlStatusCompleted
 	j.SeoScore = seoScore
 	j.GeoScore = geoScore
+	j.AgentReadinessScore = agentScore
 	j.IssuesFound = issuesFound
 	j.CompletedAt = &now
 	j.UpdatedAt = now

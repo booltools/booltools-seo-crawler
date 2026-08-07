@@ -29,12 +29,19 @@ func (r *CrawlJobRepository) Create(ctx context.Context, job *entity.CrawlJob) e
 		return fmt.Errorf("failed to marshal geo score: %w", err)
 	}
 
-	query := `INSERT INTO crawl_jobs (id, domain, status, max_pages, pages_crawled, issues_found, seo_score_overall, seo_score_data, geo_score_overall, geo_score_data, error_message, created_at, updated_at, completed_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+	agentData, err := json.Marshal(job.AgentReadinessScore)
+	if err != nil {
+		return fmt.Errorf("failed to marshal agent readiness score: %w", err)
+	}
+
+	query := `INSERT INTO crawl_jobs (id, domain, status, max_pages, pages_crawled, issues_found, seo_score_overall, seo_score_data, geo_score_overall, geo_score_data, agent_readiness_score_overall, agent_readiness_score_data, error_message, created_at, updated_at, completed_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
 
 	_, err = r.database.ExecContext(ctx, query,
 		job.ID, job.Domain, job.Status, job.MaxPages, job.PagesCrawled,
 		job.IssuesFound, job.SeoScore.Overall, string(seoData),
-		job.GeoScore.Overall, string(geoData), job.ErrorMessage,
+		job.GeoScore.Overall, string(geoData),
+		job.AgentReadinessScore.Overall, string(agentData),
+		job.ErrorMessage,
 		job.CreatedAt, job.UpdatedAt, job.CompletedAt,
 	)
 	if err != nil {
@@ -45,16 +52,18 @@ func (r *CrawlJobRepository) Create(ctx context.Context, job *entity.CrawlJob) e
 }
 
 func (r *CrawlJobRepository) GetByID(ctx context.Context, id string) (*entity.CrawlJob, error) {
-	query := `SELECT id, domain, status, max_pages, pages_crawled, issues_found, seo_score_overall, seo_score_data, geo_score_overall, geo_score_data, error_message, created_at, updated_at, completed_at FROM crawl_jobs WHERE id = ?`
+	query := `SELECT id, domain, status, max_pages, pages_crawled, issues_found, seo_score_overall, seo_score_data, geo_score_overall, geo_score_data, agent_readiness_score_overall, agent_readiness_score_data, error_message, created_at, updated_at, completed_at FROM crawl_jobs WHERE id = ?`
 
 	var job entity.CrawlJob
-	var seoData, geoData string
+	var seoData, geoData, agentData string
 	var completedAt sql.NullTime
 
 	err := r.database.QueryRowContext(ctx, query, id).Scan(
 		&job.ID, &job.Domain, &job.Status, &job.MaxPages, &job.PagesCrawled,
 		&job.IssuesFound, &job.SeoScore.Overall, &seoData,
-		&job.GeoScore.Overall, &geoData, &job.ErrorMessage,
+		&job.GeoScore.Overall, &geoData,
+		&job.AgentReadinessScore.Overall, &agentData,
+		&job.ErrorMessage,
 		&job.CreatedAt, &job.UpdatedAt, &completedAt,
 	)
 	if err == sql.ErrNoRows {
@@ -76,6 +85,10 @@ func (r *CrawlJobRepository) GetByID(ctx context.Context, id string) (*entity.Cr
 		return nil, fmt.Errorf("failed to unmarshal geo score: %w", err)
 	}
 
+	if err := json.Unmarshal([]byte(agentData), &job.AgentReadinessScore); err != nil {
+		return nil, fmt.Errorf("failed to unmarshal agent readiness score: %w", err)
+	}
+
 	return &job, nil
 }
 
@@ -90,12 +103,19 @@ func (r *CrawlJobRepository) Update(ctx context.Context, job *entity.CrawlJob) e
 		return fmt.Errorf("failed to marshal geo score: %w", err)
 	}
 
-	query := `UPDATE crawl_jobs SET domain = ?, status = ?, max_pages = ?, pages_crawled = ?, issues_found = ?, seo_score_overall = ?, seo_score_data = ?, geo_score_overall = ?, geo_score_data = ?, error_message = ?, updated_at = ?, completed_at = ? WHERE id = ?`
+	agentData, err := json.Marshal(job.AgentReadinessScore)
+	if err != nil {
+		return fmt.Errorf("failed to marshal agent readiness score: %w", err)
+	}
+
+	query := `UPDATE crawl_jobs SET domain = ?, status = ?, max_pages = ?, pages_crawled = ?, issues_found = ?, seo_score_overall = ?, seo_score_data = ?, geo_score_overall = ?, geo_score_data = ?, agent_readiness_score_overall = ?, agent_readiness_score_data = ?, error_message = ?, updated_at = ?, completed_at = ? WHERE id = ?`
 
 	_, err = r.database.ExecContext(ctx, query,
 		job.Domain, job.Status, job.MaxPages, job.PagesCrawled,
 		job.IssuesFound, job.SeoScore.Overall, string(seoData),
-		job.GeoScore.Overall, string(geoData), job.ErrorMessage,
+		job.GeoScore.Overall, string(geoData),
+		job.AgentReadinessScore.Overall, string(agentData),
+		job.ErrorMessage,
 		job.UpdatedAt, job.CompletedAt, job.ID,
 	)
 	if err != nil {
@@ -106,7 +126,7 @@ func (r *CrawlJobRepository) Update(ctx context.Context, job *entity.CrawlJob) e
 }
 
 func (r *CrawlJobRepository) List(ctx context.Context, limit int, offset int) ([]*entity.CrawlJob, error) {
-	query := `SELECT id, domain, status, max_pages, pages_crawled, issues_found, seo_score_overall, seo_score_data, geo_score_overall, geo_score_data, error_message, created_at, updated_at, completed_at FROM crawl_jobs ORDER BY created_at DESC LIMIT ? OFFSET ?`
+	query := `SELECT id, domain, status, max_pages, pages_crawled, issues_found, seo_score_overall, seo_score_data, geo_score_overall, geo_score_data, agent_readiness_score_overall, agent_readiness_score_data, error_message, created_at, updated_at, completed_at FROM crawl_jobs ORDER BY created_at DESC LIMIT ? OFFSET ?`
 
 	rows, err := r.database.QueryContext(ctx, query, limit, offset)
 	if err != nil {
@@ -117,13 +137,15 @@ func (r *CrawlJobRepository) List(ctx context.Context, limit int, offset int) ([
 	var jobs []*entity.CrawlJob
 	for rows.Next() {
 		var job entity.CrawlJob
-		var seoData, geoData string
+		var seoData, geoData, agentData string
 		var completedAt sql.NullTime
 
 		if err := rows.Scan(
 			&job.ID, &job.Domain, &job.Status, &job.MaxPages, &job.PagesCrawled,
 			&job.IssuesFound, &job.SeoScore.Overall, &seoData,
-			&job.GeoScore.Overall, &geoData, &job.ErrorMessage,
+			&job.GeoScore.Overall, &geoData,
+			&job.AgentReadinessScore.Overall, &agentData,
+			&job.ErrorMessage,
 			&job.CreatedAt, &job.UpdatedAt, &completedAt,
 		); err != nil {
 			return nil, fmt.Errorf("failed to scan crawl job: %w", err)
@@ -141,6 +163,11 @@ func (r *CrawlJobRepository) List(ctx context.Context, limit int, offset int) ([
 		var geoScore valueobject.GeoScore
 		if err := json.Unmarshal([]byte(geoData), &geoScore); err == nil {
 			job.GeoScore = geoScore
+		}
+
+		var agentScore valueobject.AgentReadinessScore
+		if err := json.Unmarshal([]byte(agentData), &agentScore); err == nil {
+			job.AgentReadinessScore = agentScore
 		}
 
 		jobs = append(jobs, &job)

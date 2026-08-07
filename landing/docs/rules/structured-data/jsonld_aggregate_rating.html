@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AggregateRating reflects real reviews — Booltools</title>
+  <meta name="description" content="Flags AggregateRating schema for manual review to ensure it reflects real user data. Learn what this rule checks, why it matters, and how to fix it with examples and an AI-agent snippet." />
+  <link rel="canonical" href="https://booltools.github.io/booltools-seo-crawler/docs/rules/structured-data/jsonld_aggregate_rating.html" />
+  <meta name="author" content="Booltools" />
+  <meta property="og:title" content="AggregateRating reflects real reviews — Booltools" />
+  <meta property="og:description" content="Flags AggregateRating schema for manual review to ensure it reflects real user data. Learn what this rule checks, why it matters, and how to fix it with examples and an AI-agent snippet." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://booltools.github.io/booltools-seo-crawler/docs/rules/structured-data/jsonld_aggregate_rating.html" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:site_name" content="Booltools SEO Crawler" />
+  <meta property="og:image" content="https://raw.githubusercontent.com/booltools/booltools-seo-crawler/master/web/public/screenshots/home.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@booltools" />
+  <meta name="twitter:title" content="AggregateRating reflects real reviews — Booltools" />
+  <meta name="twitter:description" content="Flags AggregateRating schema for manual review to ensure it reflects real user data. Learn what this rule checks, why it matters, and how to fix it with examples and an AI-agent snippet." />
+  <meta name="twitter:image" content="https://raw.githubusercontent.com/booltools/booltools-seo-crawler/master/web/public/screenshots/home.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../docs.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"AggregateRating reflects real reviews","description":"Flags AggregateRating schema for manual review to ensure it reflects real user data.","url":"https://booltools.github.io/booltools-seo-crawler/docs/rules/structured-data/jsonld_aggregate_rating.html","author":{"@type":"Organization","name":"Booltools"},"publisher":{"@type":"Organization","name":"Booltools"},"dateModified":"2026-07-29","isPartOf":{"@type":"WebSite","name":"Booltools SEO Crawler","url":"https://booltools.github.io/booltools-seo-crawler"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Rules","item":"https://booltools.github.io/booltools-seo-crawler/docs/rules.html"},{"@type":"ListItem","position":2,"name":"Structured Data","item":"https://booltools.github.io/booltools-seo-crawler/docs/rules/structured-data.html"},{"@type":"ListItem","position":3,"name":"AggregateRating reflects real reviews","item":"https://booltools.github.io/booltools-seo-crawler/docs/rules/structured-data/jsonld_aggregate_rating.html"}]}}</script>
+</head>
+<body>
+  <header class="docs-header">
+    <a href="../../../" class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg> <span>Booltools SEO Crawler</span></a>
+    <a href="https://github.com/booltools/booltools-seo-crawler" class="back-link" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </header>
+
+  <div class="docs-page">
+    <button id="docs-menu-toggle" class="docs-menu-toggle" aria-label="Toggle menu">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="3" y1="12" x2="21" y2="12" />
+        <line x1="3" y1="6" x2="21" y2="6" />
+        <line x1="3" y1="18" x2="21" y2="18" />
+      </svg>
+      <span>Menu</span>
+    </button>
+    <div id="docs-drawer-overlay" class="docs-drawer-overlay"></div>
+
+    <aside class="docs-sidebar">
+      <nav aria-label="Documentation navigation">
+        <ul>
+          <li><a href="../../index.html">Overview</a></li>
+          <li><a href="../../getting-started.html">Getting Started</a></li>
+          <li><a href="../../web-ui.html">Web UI Guide</a></li>
+          <li><a href="../../sdk.html">CI/CD SDK</a></li>
+          <li>
+            <a href="../../rules.html">Rules Reference</a>
+            <ul class="docs-subnav">
+              <li><a href="../../rules/on-page-seo.html">On-Page SEO</a>
+              </li>
+              <li><a href="../../rules/content.html">Content Quality</a>
+              </li>
+              <li><a href="../../rules/technical-seo.html">Technical SEO</a>
+              </li>
+              <li><a href="../../rules/links.html">Links</a>
+              </li>
+              <li><a href="../../rules/performance.html">Performance</a>
+              </li>
+              <li><a href="../../rules/structured-data.html" class="active">Structured Data</a>
+                <ul class="docs-subnav-rules">
+                  <li><a href="../../rules/structured-data/jsonld_exists.html" title="Page has JSON-LD structured data">jsonld_exists</a></li>
+                  <li><a href="../../rules/structured-data/jsonld_valid.html" title="JSON-LD is valid JSON">jsonld_valid</a></li>
+                  <li><a href="../../rules/structured-data/jsonld_breadcrumb.html" title="BreadcrumbList schema is present">jsonld_breadcrumb</a></li>
+                  <li><a href="../../rules/structured-data/jsonld_duplicate_types.html" title="No duplicate JSON-LD types on page">jsonld_duplicate_types</a></li>
+                  <li><a href="../../rules/structured-data/jsonld_aggregate_rating.html" class="active" title="AggregateRating reflects real reviews">jsonld_aggregate_rating</a></li>
+                </ul>
+              </li>
+              <li><a href="../../rules/security.html">Security</a>
+              </li>
+              <li><a href="../../rules/accessibility.html">Accessibility</a>
+              </li>
+              <li><a href="../../rules/social-open-graph.html">Social / Open Graph</a>
+              </li>
+              <li><a href="../../rules/mobile.html">Mobile</a>
+              </li>
+              <li><a href="../../rules/url-structure.html">URL Structure</a>
+              </li>
+              <li><a href="../../rules/internationalization.html">Internationalization</a>
+              </li>
+              <li><a href="../../rules/eeat.html">E-E-A-T</a>
+              </li>
+              <li><a href="../../rules/duplicate-content.html">Duplicate Content</a>
+              </li>
+              <li><a href="../../rules/geo-ai-search.html">GEO (AI Search)</a>
+              </li>
+              <li><a href="../../rules/agent-readiness.html">Agent Readiness</a>
+              </li>
+            </ul>
+          </li>
+          <li><a href="../../presets.html">Rule Presets</a></li>
+          <li><a href="../../localhost.html">Localhost Guide</a></li>
+          <li><a href="../../api.html">API Reference</a></li>
+        </ul>
+      </nav>
+    </aside>
+    <main class="docs-content" role="main">
+      <article>
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="../../rules.html">Rules</a>
+        <span class="sep">/</span>
+        <a href="../structured-data.html">Structured Data</a>
+        <span class="sep">/</span>
+        <span>AggregateRating reflects real reviews</span>
+      </nav>
+
+      <div class="rule-title-row">
+        <h1>AggregateRating reflects real reviews</h1>
+        <span class="severity-badge sev-high">high</span>
+      </div>
+
+      <p class="rule-key-display"><code>jsonld_aggregate_rating</code></p>
+      <time datetime="2026-07-29" class="freshness-date">Last updated: 2026-07-29</time>
+
+      <p class="short-desc">Flags AggregateRating schema for manual review to ensure it reflects real user data.</p>
+
+      <h2>What does this rule check?</h2>
+      <p>AggregateRating structured data tells search engines about a product or service's star rating. Google explicitly penalizes fabricated ratings — hardcoded values like 4.8 stars from 127 reviews that don't come from real user reviews can trigger a manual action.</p>
+
+      <h2>Why is this important?</h2>
+      <p>Fabricated AggregateRating data can trigger a Google Search Console manual action, which suppresses the entire site from search results. Even unintentional hardcoded ratings violate Google's structured data guidelines.</p>
+
+      <h2>How to fix</h2>
+      <p>Ensure your AggregateRating is dynamically generated from actual user review data. Remove any hardcoded star ratings or review counts from your JSON-LD. If you don't have real reviews, remove the AggregateRating schema entirely.</p>
+
+      <h2>Examples</h2>
+      <div class="example-grid">
+        <div class="example-card example-bad">
+          <div class="example-label">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+            Incorrect
+          </div>
+          <pre><code>&lt;script type=&quot;application/ld+json&quot;&gt;
+{
+  &quot;@type&quot;: &quot;Product&quot;,
+  &quot;aggregateRating&quot;: {
+    &quot;@type&quot;: &quot;AggregateRating&quot;,
+    &quot;ratingValue&quot;: &quot;4.8&quot;,
+    &quot;reviewCount&quot;: &quot;127&quot;
+  }
+}
+&lt;/script&gt;
+&lt;!-- Hardcoded values not from real reviews --&gt;</code></pre>
+        </div>
+        <div class="example-card example-good">
+          <div class="example-label">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            Correct
+          </div>
+          <pre><code>&lt;script type=&quot;application/ld+json&quot;&gt;
+{
+  &quot;@type&quot;: &quot;Product&quot;,
+  &quot;aggregateRating&quot;: {
+    &quot;@type&quot;: &quot;AggregateRating&quot;,
+    &quot;ratingValue&quot;: dynamicRating,
+    &quot;reviewCount&quot;: dynamicCount
+  }
+}
+&lt;/script&gt;
+&lt;!-- Values fetched from real review database --&gt;</code></pre>
+        </div>
+      </div>
+
+      <h2>Agent fix snippet</h2>
+      <p>Copy this snippet and paste it into your AI coding agent to fix this issue automatically.</p>
+      <div class="snippet-container">
+        <button class="copy-btn" data-snippet-target="agent-snippet" aria-label="Copy snippet">
+          <svg class="copy-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span class="copy-text">Copy</span>
+        </button>
+        <pre id="agent-snippet"><code>Check all JSON-LD blocks for AggregateRating.
+Verify the ratingValue and reviewCount are dynamically generated from real user data.
+If hardcoded, either connect to real review data or remove the AggregateRating entirely.</code></pre>
+      </div>
+
+      <nav class="rule-nav" aria-label="Rule navigation">
+        <div class="nav-links-row">
+          <a href="jsonld_duplicate_types.html" class="nav-prev">&larr; No duplicate JSON-LD types on page</a>
+        </div>
+      </nav>
+      </article>
+    </main>
+  </div>
+
+  <footer class="docs-footer" role="contentinfo">
+    <p>&copy; 2026 Booltools. All rights reserved. Open-source under MIT License.</p>
+  </footer>
+  <script>
+    (function() {
+      var toggle = document.getElementById('docs-menu-toggle');
+      var sidebar = document.querySelector('.docs-sidebar');
+      var overlay = document.getElementById('docs-drawer-overlay');
+      function toggleDrawer() {
+        var isOpen = sidebar.classList.contains('open');
+        sidebar.classList.toggle('open', !isOpen);
+        overlay.classList.toggle('visible', !isOpen);
+        document.body.style.overflow = !isOpen ? 'hidden' : '';
+      }
+      toggle.addEventListener('click', toggleDrawer);
+      overlay.addEventListener('click', toggleDrawer);
+      sidebar.querySelectorAll('a').forEach(function(link) {
+        link.addEventListener('click', function() {
+          if (sidebar.classList.contains('open')) toggleDrawer();
+        });
+      });
+    })();
+  </script>
+  <script>
+    document.querySelectorAll('.copy-btn').forEach(function(button) {
+      button.addEventListener('click', function() {
+        var targetId = button.getAttribute('data-snippet-target');
+        if (!targetId) return;
+        var el = document.getElementById(targetId);
+        if (!el) return;
+        navigator.clipboard.writeText(el.textContent || '').then(function() {
+          var span = button.querySelector('.copy-text');
+          if (span) {
+            span.textContent = 'Copied!';
+            setTimeout(function() { span.textContent = 'Copy'; }, 2000);
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>

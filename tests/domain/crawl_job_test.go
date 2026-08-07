@@ -99,7 +99,8 @@ func TestCrawlJob_StatusTransitions(t *testing.T) {
 
 	seoScore := valueobject.NewSeoScore()
 	geoScore := valueobject.NewGeoScore()
-	job.Complete(seoScore, geoScore, 10)
+	agentScore := valueobject.NewAgentReadinessScore()
+	job.Complete(seoScore, geoScore, agentScore, 10)
 
 	if job.Status != entity.CrawlStatusCompleted {
 		t.Errorf("expected 'completed', got '%s'", job.Status)

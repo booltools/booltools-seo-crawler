@@ -72,6 +72,18 @@ func (uc *GetReportUseCase) Execute(ctx context.Context, jobID string) (*dto.Aud
 			PassedRules:   job.GeoScore.PassedRules,
 			FailedRules:   job.GeoScore.FailedRules,
 		},
+		AgentReadinessScore: dto.AgentReadinessScoreDetail{
+			Overall:           job.AgentReadinessScore.Overall,
+			Grade:             job.AgentReadinessScore.Grade(),
+			Discoverability:   job.AgentReadinessScore.Discoverability,
+			ContentAccess:     job.AgentReadinessScore.ContentAccess,
+			BotControl:        job.AgentReadinessScore.BotControl,
+			ProtocolDiscovery: job.AgentReadinessScore.ProtocolDiscovery,
+			Commerce:          job.AgentReadinessScore.Commerce,
+			TotalRules:        job.AgentReadinessScore.TotalRules,
+			PassedRules:       job.AgentReadinessScore.PassedRules,
+			FailedRules:       job.AgentReadinessScore.FailedRules,
+		},
 		IssuesBySeverity: make(map[string][]dto.IssueItem),
 		LinksToChange:    make([]dto.LinkChange, 0),
 	}

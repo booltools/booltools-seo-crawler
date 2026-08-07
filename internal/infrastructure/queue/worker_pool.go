@@ -197,7 +197,10 @@ func (wp *WorkerPool) processJob(workerID int, job *entity.CrawlJob) {
 	geoScore := valueobject.NewGeoScore()
 	geoScore.Calculate(allRules)
 
-	job.Complete(seoScore, geoScore, totalIssues)
+	agentScore := valueobject.NewAgentReadinessScore()
+	agentScore.Calculate(allRules)
+
+	job.Complete(seoScore, geoScore, agentScore, totalIssues)
 	wp.crawlJobRepo.Update(ctx, job)
 
 	wp.progressBroker.Publish(ProgressEvent{

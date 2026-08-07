@@ -19,9 +19,9 @@ These checks analyze the raw HTML output and can run against built files locally
 | Rule Key | Check | Severity |
 |---|---|---|
 | `title_exists` | Page has a `<title>` tag | High |
-| `title_length` | Title is between 30-60 characters | Medium |
+| `title_length` | Title is between 30-55 characters | Medium |
 | `meta_description_exists` | Page has a meta description | High |
-| `meta_description_length` | Description is 120-160 characters | Medium |
+| `meta_description_length` | Description is 120-155 characters | Medium |
 | `h1_count` | Page has exactly one `<h1>` | High |
 | `h1_not_empty` | `<h1>` has non-empty text | High |
 | `heading_hierarchy` | Headings follow proper hierarchy (no skipped levels) | Medium |

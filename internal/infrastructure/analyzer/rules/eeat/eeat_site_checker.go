@@ -9,18 +9,63 @@ import (
 
 type EEATSiteChecker struct{}
 
+var aboutPatterns = []string{
+	"/about", "/about-us",
+	"/sobre", "/sobre-nos", "/sobre-nosotros", "/quem-somos",
+	"/a-propos", "/ueber-uns", "/chi-siamo",
+}
+
+var contactPatterns = []string{
+	"/contact", "/contact-us",
+	"/contato", "/contacto", "/fale-conosco",
+	"/kontakt", "/contatti",
+}
+
+var privacyPatterns = []string{
+	"/privacy", "/privacy-policy",
+	"/privacidade", "/politica-de-privacidade", "/politicas-de-privacidade",
+	"/privacidad", "/politica-de-privacidad",
+	"/confidentialite", "/datenschutz", "/informativa-privacy",
+}
+
+var termsPatterns = []string{
+	"/terms", "/tos", "/terms-of-service", "/terms-of-use",
+	"/termos", "/termos-de-uso", "/termos-de-servico",
+	"/terminos", "/condiciones",
+	"/mentions-legales", "/nutzungsbedingungen", "/agb", "/termini",
+}
+
+func matchesAnyPattern(pageURL string, patterns []string) bool {
+	lowered := strings.ToLower(pageURL)
+	for _, pattern := range patterns {
+		if strings.Contains(lowered, pattern) {
+			return true
+		}
+	}
+	return false
+}
+
 func (c *EEATSiteChecker) Check(result crawler.CrawlResult) []valueobject.AuditRule {
 	var rules []valueobject.AuditRule
 
-	foundPages := make(map[string]bool)
+	hasAbout := false
+	hasContact := false
+	hasPrivacy := false
+	hasTerms := false
 	foundAnchors := make(map[string]bool)
 
 	for _, page := range result.Pages {
-		loweredURL := strings.ToLower(page.URL)
-		for _, pattern := range []string{"/about", "/about-us", "/contact", "/contact-us", "/privacy", "/terms", "/tos"} {
-			if strings.Contains(loweredURL, pattern) {
-				foundPages[pattern] = true
-			}
+		if matchesAnyPattern(page.URL, aboutPatterns) {
+			hasAbout = true
+		}
+		if matchesAnyPattern(page.URL, contactPatterns) {
+			hasContact = true
+		}
+		if matchesAnyPattern(page.URL, privacyPatterns) {
+			hasPrivacy = true
+		}
+		if matchesAnyPattern(page.URL, termsPatterns) {
+			hasTerms = true
 		}
 
 		for _, link := range page.InternalLinks {
@@ -43,7 +88,7 @@ func (c *EEATSiteChecker) Check(result crawler.CrawlResult) []valueobject.AuditR
 	}
 
 	aboutRule := valueobject.NewAuditRule("eeat_about_page", valueobject.CategoryEEAT, valueobject.SeverityLow)
-	if foundPages["/about"] || foundPages["/about-us"] {
+	if hasAbout {
 		aboutRule.Pass("About page exists")
 	} else if foundAnchors["#about"] {
 		aboutRule.Pass("About section found as anchor on page")
@@ -56,7 +101,7 @@ func (c *EEATSiteChecker) Check(result crawler.CrawlResult) []valueobject.AuditR
 	rules = append(rules, aboutRule)
 
 	contactRule := valueobject.NewAuditRule("eeat_contact_page", valueobject.CategoryEEAT, valueobject.SeverityLow)
-	if foundPages["/contact"] || foundPages["/contact-us"] {
+	if hasContact {
 		contactRule.Pass("Contact page exists")
 	} else if foundAnchors["#contact"] {
 		contactRule.Pass("Contact section found as anchor on page")
@@ -69,24 +114,24 @@ func (c *EEATSiteChecker) Check(result crawler.CrawlResult) []valueobject.AuditR
 	rules = append(rules, contactRule)
 
 	privacyRule := valueobject.NewAuditRule("eeat_privacy_policy", valueobject.CategoryEEAT, valueobject.SeverityMedium)
-	if !foundPages["/privacy"] {
+	if hasPrivacy {
+		privacyRule.Pass("Privacy Policy page exists")
+	} else {
 		privacyRule.Warn(
 			"No Privacy Policy page found",
 			"Create a Privacy Policy page (/privacy or /privacy-policy) as required by most privacy regulations.",
 		)
-	} else {
-		privacyRule.Pass("Privacy Policy page exists")
 	}
 	rules = append(rules, privacyRule)
 
 	termsRule := valueobject.NewAuditRule("eeat_terms", valueobject.CategoryEEAT, valueobject.SeverityLow)
-	if !foundPages["/terms"] && !foundPages["/tos"] {
+	if hasTerms {
+		termsRule.Pass("Terms of Service page exists")
+	} else {
 		termsRule.Warn(
 			"No Terms of Service page found",
 			"Create a Terms of Service page to establish legal trust and transparency.",
 		)
-	} else {
-		termsRule.Pass("Terms of Service page exists")
 	}
 	rules = append(rules, termsRule)
 

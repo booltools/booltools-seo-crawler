@@ -13,10 +13,10 @@ func AllRuleDefinitions() []RuleInfo {
 	return []RuleInfo{
 		// On-Page SEO
 		{Key: "title_exists", Category: valueobject.CategoryOnPage, Label: "Page has a <title> tag", Severity: "critical"},
-		{Key: "title_length", Category: valueobject.CategoryOnPage, Label: "Title is between 30-60 characters", Severity: "medium"},
+		{Key: "title_length", Category: valueobject.CategoryOnPage, Label: "Title is between 30-55 characters", Severity: "medium"},
 		{Key: "title_multiple", Category: valueobject.CategoryOnPage, Label: "Page has only one title tag", Severity: "high"},
 		{Key: "meta_description_exists", Category: valueobject.CategoryOnPage, Label: "Page has a meta description", Severity: "high"},
-		{Key: "meta_description_length", Category: valueobject.CategoryOnPage, Label: "Description is 120-160 characters", Severity: "medium"},
+		{Key: "meta_description_length", Category: valueobject.CategoryOnPage, Label: "Description is 120-155 characters", Severity: "medium"},
 		{Key: "meta_description_multiple", Category: valueobject.CategoryOnPage, Label: "Page has only one meta description", Severity: "medium"},
 		{Key: "h1_count", Category: valueobject.CategoryOnPage, Label: "Page has exactly one H1", Severity: "high"},
 		{Key: "h1_not_empty", Category: valueobject.CategoryOnPage, Label: "H1 has non-empty text", Severity: "high"},
@@ -87,6 +87,8 @@ func AllRuleDefinitions() []RuleInfo {
 		{Key: "jsonld_exists", Category: valueobject.CategoryStructuredData, Label: "Page has JSON-LD structured data", Severity: "medium"},
 		{Key: "jsonld_valid", Category: valueobject.CategoryStructuredData, Label: "JSON-LD is valid JSON", Severity: "high"},
 		{Key: "jsonld_breadcrumb", Category: valueobject.CategoryStructuredData, Label: "BreadcrumbList schema is present", Severity: "low"},
+		{Key: "jsonld_duplicate_types", Category: valueobject.CategoryStructuredData, Label: "No duplicate JSON-LD types on page", Severity: "high"},
+		{Key: "jsonld_aggregate_rating", Category: valueobject.CategoryStructuredData, Label: "AggregateRating reflects real reviews", Severity: "high"},
 
 		// Security
 		{Key: "uses_https", Category: valueobject.CategorySecurity, Label: "Page uses HTTPS", Severity: "critical"},
@@ -135,6 +137,7 @@ func AllRuleDefinitions() []RuleInfo {
 		// Internationalization
 		{Key: "hreflang_valid", Category: valueobject.CategoryInternationalization, Label: "Hreflang tags are valid", Severity: "medium"},
 		{Key: "hreflang_x_default", Category: valueobject.CategoryInternationalization, Label: "Hreflang x-default is present", Severity: "low"},
+		{Key: "hreflang_reciprocity", Category: valueobject.CategoryInternationalization, Label: "Hreflang links are reciprocal", Severity: "medium"},
 
 		// E-E-A-T
 		{Key: "eeat_author", Category: valueobject.CategoryEEAT, Label: "Content has author attribution", Severity: "medium"},
@@ -173,5 +176,29 @@ func AllRuleDefinitions() []RuleInfo {
 		{Key: "geo_ai_descriptive_headings", Category: valueobject.CategoryGEO, Label: "Headings are descriptive for AI", Severity: "medium"},
 		{Key: "geo_ai_freshness", Category: valueobject.CategoryGEO, Label: "Content has freshness indicators", Severity: "medium"},
 		{Key: "geo_ai_semantic_html", Category: valueobject.CategoryGEO, Label: "Page uses semantic HTML elements", Severity: "medium"},
+
+		// Agent Readiness — Discoverability
+		{Key: "agent_discover_link_headers", Category: valueobject.CategoryAgentReadiness, Label: "Homepage has agent-useful Link headers", Severity: "medium"},
+
+		// Agent Readiness — Content Accessibility
+		{Key: "agent_content_markdown", Category: valueobject.CategoryAgentReadiness, Label: "Site supports markdown content negotiation", Severity: "medium"},
+
+		// Agent Readiness — Bot Access Control
+		{Key: "agent_bot_content_signals", Category: valueobject.CategoryAgentReadiness, Label: "Content Signals declared in robots.txt", Severity: "medium"},
+		{Key: "agent_bot_web_bot_auth", Category: valueobject.CategoryAgentReadiness, Label: "Web Bot Auth directory exists", Severity: "low"},
+
+		// Agent Readiness — Protocol Discovery
+		{Key: "agent_protocol_api_catalog", Category: valueobject.CategoryAgentReadiness, Label: "API Catalog exists (RFC 9727)", Severity: "medium"},
+		{Key: "agent_protocol_oauth_discovery", Category: valueobject.CategoryAgentReadiness, Label: "OAuth/OIDC discovery metadata exists", Severity: "medium"},
+		{Key: "agent_protocol_oauth_protected", Category: valueobject.CategoryAgentReadiness, Label: "OAuth Protected Resource metadata exists", Severity: "low"},
+		{Key: "agent_protocol_auth_md", Category: valueobject.CategoryAgentReadiness, Label: "auth.md exists for agent registration", Severity: "low"},
+		{Key: "agent_protocol_mcp_server_card", Category: valueobject.CategoryAgentReadiness, Label: "MCP Server Card exists", Severity: "medium"},
+		{Key: "agent_protocol_agent_skills", Category: valueobject.CategoryAgentReadiness, Label: "Agent Skills index exists", Severity: "medium"},
+
+		// Agent Readiness — Commerce
+		{Key: "agent_commerce_x402", Category: valueobject.CategoryAgentReadiness, Label: "x402 payment protocol detected", Severity: "low"},
+		{Key: "agent_commerce_mpp", Category: valueobject.CategoryAgentReadiness, Label: "MPP payment discovery detected", Severity: "low"},
+		{Key: "agent_commerce_ucp", Category: valueobject.CategoryAgentReadiness, Label: "UCP profile exists", Severity: "low"},
+		{Key: "agent_commerce_acp", Category: valueobject.CategoryAgentReadiness, Label: "ACP discovery document exists", Severity: "low"},
 	}
 }

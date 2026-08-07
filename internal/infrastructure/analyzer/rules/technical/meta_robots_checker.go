@@ -13,6 +13,7 @@ var expectedNoindexPatterns = []string{
 	"/verify", "/confirm", "/logout", "/sign-out",
 	"/admin", "/dashboard", "/account", "/settings",
 	"/cart", "/checkout",
+	"/search", "/thank-you", "/thank_you",
 }
 
 func isExpectedNoindex(pageURL string) bool {

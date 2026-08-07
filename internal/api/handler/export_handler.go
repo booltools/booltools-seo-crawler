@@ -196,6 +196,7 @@ func (h *ExportHandler) ExportMarkdown(writer http.ResponseWriter, request *http
 	builder.WriteString(fmt.Sprintf("- **Pages Crawled**: %d\n", report.Summary.TotalPages))
 	builder.WriteString(fmt.Sprintf("- **SEO Score**: %.0f/100 (Grade %s)\n", report.SeoScore.Overall, report.SeoScore.Grade))
 	builder.WriteString(fmt.Sprintf("- **GEO Score**: %.0f/100 (Grade %s)\n", report.GeoScore.Overall, report.GeoScore.Grade))
+	builder.WriteString(fmt.Sprintf("- **Agent Readiness Score**: %.0f/100 (Grade %s)\n", report.AgentReadinessScore.Overall, report.AgentReadinessScore.Grade))
 	builder.WriteString(fmt.Sprintf("- **Total Issues**: %d\n", report.Summary.TotalIssues))
 	builder.WriteString(fmt.Sprintf("- **Critical**: %d | **High**: %d | **Medium**: %d | **Low**: %d\n\n",
 		report.Summary.CriticalIssues, report.Summary.HighIssues,

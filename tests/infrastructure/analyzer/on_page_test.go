@@ -77,7 +77,8 @@ func TestMetaDescriptionChecker_Missing(t *testing.T) {
 }
 
 func TestMetaDescriptionChecker_Valid(t *testing.T) {
-	desc := strings.Repeat("A good description. ", 8)
+	desc := strings.Repeat("A good description. ", 7)
+	desc += "End."
 	page := makePageData(`<html><head><meta name="description" content="` + desc + `"></head><body>Hello</body></html>`)
 	checker := &on_page.MetaDescriptionChecker{}
 	rules := checker.Check(page)
@@ -85,6 +86,11 @@ func TestMetaDescriptionChecker_Valid(t *testing.T) {
 	descExists := findRule(rules, "meta_description_exists")
 	if descExists == nil || descExists.Result != valueobject.RuleResultPass {
 		t.Error("expected meta_description_exists to pass")
+	}
+
+	descLength := findRule(rules, "meta_description_length")
+	if descLength == nil || descLength.Result != valueobject.RuleResultPass {
+		t.Errorf("expected meta_description_length to pass, got %v", descLength)
 	}
 }
 

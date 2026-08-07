@@ -48,5 +48,16 @@ func RunMigrations(database *sql.DB) error {
 		return fmt.Errorf("failed to execute migration: %w", err)
 	}
 
+	incrementalMigrations := []string{
+		"migrations/002_agent_readiness.sql",
+	}
+	for _, migrationPath := range incrementalMigrations {
+		migrationContent, readErr := migrationsFS.ReadFile(migrationPath)
+		if readErr != nil {
+			continue
+		}
+		database.Exec(string(migrationContent))
+	}
+
 	return nil
 }

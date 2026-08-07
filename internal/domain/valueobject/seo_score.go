@@ -27,7 +27,7 @@ func (s *SeoScore) Calculate(rules []AuditRule) {
 	categoryRules := make(map[Category][]ruleScore)
 
 	for _, rule := range rules {
-		if rule.Category == CategoryGEO {
+		if rule.Category == CategoryGEO || rule.Category == CategoryAgentReadiness {
 			continue
 		}
 		if rule.Result == RuleResultSkipped {
